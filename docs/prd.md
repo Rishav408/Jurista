@@ -1,0 +1,170 @@
+# Jurista — Product Requirements Document (PRD)
+
+**Document:** `docs/prd.md`  
+**Project:** Jurista  
+**Domain:** AI-Powered Indian Legal Assistant  
+**Status:** Completed Baseline (v1.0) + Active Feature Specifications (v2.0)  
+**Primary References:** `docs/original_idea_of_project.md`, `README.md`  
+
+---
+
+## 1. Product Overview & Vision
+
+Jurista is an AI-powered legal assistant specialized in **Indian Law**. It bridges the divide between archaic, high-friction legal research and intuitive conversational AI. 
+
+The platform allows users to:
+1. Conduct multi-turn conversational queries on Indian statutory law (Constitution, IPC/BNS, CrPC/BNSS, IEA/BSA, Cyber Law, Labor Law, Corporate Law).
+2. Upload legal documents (FIRs, charge-sheets, contracts, plaints, notices) and conduct grounded contextual analysis.
+3. Automatically leverage real-time web search for recent amendments, evolving case laws, and High Court / Supreme Court orders.
+4. Seamlessly transition between layperson explanations and professional jurisprudential breakdowns.
+
+---
+
+## 2. Target User Personas
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                        TARGET USER PERSONAS                            │
+├────────────────────┬────────────────────┬──────────────────────────────┤
+│ 1. The Citizen     │ 2. The Law Student │ 3. The Practicing Advocate   │
+│                    │                    │                              │
+│ Needs plain-text   │ Needs conceptual   │ Needs statutory section      │
+│ understanding of   │ clarity, case      │ numbers, BNS/BNSS cross-     │
+│ legal rights, FIR  │ briefs, historical │ references, and contract     │
+│ procedures, and    │ precedents, and    │ clause vulnerability         │
+│ consumer remedies. │ doctrinal debates. │ analysis in minutes.         │
+└────────────────────┴────────────────────┴──────────────────────────────┘
+```
+
+### Persona 1: Common Citizen / Litigant
+- **Goal:** Understand a legal notice received, check tenant/landlord rights, or learn bail procedure.
+- **Pain Point:** Intimidated by Latin maxims and complex Bare Act language.
+- **Jurista Solution:** Two-stage answers starting with high-clarity summaries before statutory details.
+
+### Persona 2: Law Student / Judicial Aspirant
+- **Goal:** Prepare case summaries, explore comparative provisions between IPC and BNS, understand constitutional doctrines (*Basic Structure*, *Pith and Substance*).
+- **Pain Point:** Time-consuming manual cross-referencing across outdated textbooks and uncurated websites.
+- **Jurista Solution:** Direct citations to authoritative Indian landmark judgments and statutory sections.
+
+### Persona 3: Practicing Advocate / Legal Consultant
+- **Goal:** Rapidly review an uploaded 20-page agreement for non-standard indemnity or arbitration clauses; verify if a section in an FIR has been renamed under BNS.
+- **Pain Point:** Need fast document text extraction without uploading client data to insecure, unvetted public portals.
+- **Jurista Solution:** In-memory stream parsing, contextual document chat, and instant concordance mapping.
+
+---
+
+## 3. Functional Requirements
+
+### FR-1: Conversational Legal Chat
+- **FR-1.1:** The system shall maintain multi-turn context within a conversation session using a unique `session_id`.
+- **FR-1.2:** The assistant shall adopt the defined **Jurista Legal Expert Persona**: polite, authoritative, objective, structured, and educational.
+- **FR-1.3:** Every response must end with a standard legal disclaimer confirming that the answer does not constitute attorney-client legal advice.
+- **FR-1.4:** Responses shall be rendered in full GitHub-flavored Markdown (bold, headings, bullet points, blockquotes, code blocks).
+
+### FR-2: Document Context Ingestion (RAG Baseline)
+- **FR-2.1:** Users can upload `.pdf`, `.docx`, and `.txt` files up to **10 MB**.
+- **FR-2.2:** The backend must extract text in-memory via PyPDF2 / python-docx without writing permanent files to disk.
+- **FR-2.3:** Subsequent chat queries in the session must ground responses primarily in the uploaded document text.
+- **FR-2.4:** The UI must display an attached document pill with a remove button and text truncation warning if the document exceeds processing limits.
+
+### FR-3: Intelligent Search & Force Search
+- **FR-3.1:** The backend shall host a decision-routing chain that analyzes queries for temporal sensitivity (e.g., "latest Supreme Court ruling 2025", "recent amendment", "current case status").
+- **FR-3.2:** If the query is time-sensitive, the system automatically triggers a web search via DuckDuckGo, synthesizes top results, and appends source citations.
+- **FR-3.3:** The frontend shall provide a manual **"Force Search"** toggle allowing users to override automatic routing and mandate live search on any query.
+- **FR-3.4:** Retrieved web sources must be returned to the frontend as structured chips showing title, snippet, and URL.
+
+### FR-4: Thread Management & Session UX
+- **FR-4.1:** Users can create multiple parallel chat threads.
+- **FR-4.2:** Threads must support client-side persistence (stored across browser refreshes).
+- **FR-4.3:** Users can rename, switch between, and delete chat threads.
+- **FR-4.4:** The UI shall display a responsive sidebar (collapsible on desktop, off-canvas drawer on mobile devices).
+
+### FR-5: Legal Action Chips & Quick Prompts
+- **FR-5.1:** Empty chat sessions shall present curated starter cards:
+  - *"Explain Article 21 rights during police detention"*
+  - *"Compare IPC Section 420 with BNS Section 318"*
+  - *"Analyze this employment agreement for restrictive covenants"*
+  - *"Summarize landmark judgments on digital privacy in India"*
+- **FR-5.2:** Clicking a chip populates the input field or auto-submits the query.
+
+### FR-6: Visual System & Theming
+- **FR-6.1:** System shall provide full **Dark / Light theme** toggling.
+- **FR-6.2:** Theme selection must persist across sessions via `localStorage`.
+
+---
+
+## 4. Non-Functional Requirements
+
+| Metric | Target Specification | Current Status |
+|---|---|---|
+| **Cost Budget** | ₹0 / $0 (100% Free-Tier Architecture) | **Compliant** (Firebase + Render Free + Gemini Free) |
+| **Response Latency** | $\le 5$s for standard chat; $\le 8$s for search-synthesized chat | **Compliant** (Subject to Render cold-start) |
+| **File Upload Limit** | Up to 10 MB per file | **Compliant** |
+| **Mobile Responsiveness** | Breakpoints at 640px, 768px, 1024px, 1280px | **Compliant** (Tailwind CSS) |
+| **Security & Privacy** | No client documents stored on server disk; in-memory stream only | **Compliant** |
+| **Browser Compatibility** | Chrome, Firefox, Safari, Edge (Evergreen browsers) | **Compliant** |
+
+---
+
+## 5. API Data Contracts
+
+### POST `/api/chat`
+Standard conversation endpoint with optional uploaded document context.
+- **Request:**
+  ```json
+  {
+    "query": "What are the essential elements of cheating?",
+    "session_id": "thread-179362",
+    "context": "Optional extracted document text..."
+  }
+  ```
+- **Response:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "response": "Under Indian Law, cheating is defined...",
+      "session_id": "thread-179362"
+    }
+  }
+  ```
+
+### POST `/api/chat/intelligent`
+Auto-evaluates whether web search is needed before generating the response.
+- **Response:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "response": "According to the latest Supreme Court decision...",
+      "search_used": true,
+      "sources": [
+        {"title": "LiveLaw Report", "url": "https://..."}
+      ],
+      "session_id": "thread-179362"
+    }
+  }
+  ```
+
+### POST `/api/chat/upload`
+Accepts `multipart/form-data` with `file`.
+- **Response:**
+  ```json
+  {
+    "success": true,
+    "data": {
+      "filename": "chargesheet.pdf",
+      "text": "Extracted text content...",
+      "truncated": false
+    }
+  }
+  ```
+
+---
+
+## 6. Next-Generation Roadmap (v2.0)
+
+1. **Persistent Cloud Storage & Semantic Caching:** Supabase PostgreSQL + `pgvector` for cross-device thread synchronization and zero-cost query deduplication.
+2. **Single-Pass Multi-Perspective Bench Prompting:** Simultaneous prosecution, defense, and bench synthesis in 1 LLM call.
+3. **Indian Kanoon & Landmark Case Law Retrieval:** Top 500 landmark SC cases embedded in vector store + scoped Kanoon search.
+4. **Legal Knowledge Graph (GraphRAG):** Entity-relationship linking between statutes, exceptions, and bail rules.

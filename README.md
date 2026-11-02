@@ -257,7 +257,7 @@ Jurista/
 │  ├─ vite.config.js         # Dev proxy (/api, /health), manual chunks
 │  └─ package.json
 ├─ frontend-old/             # Legacy static frontend (superseded by the React app)
-├─ Documentation/
+├─ docs/                     # Comprehensive documentation, legacy archive & roadmap specs
 ├─ firebase.json             # Firebase Hosting config (serves frontend/dist)
 └─ README.md
 ```
