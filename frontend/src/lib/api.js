@@ -46,6 +46,10 @@ class APIClient {
     return this.makeRequest('/chat/force-search', { query, session_id: sessionId, context });
   }
 
+  async sendSavedMessage(turn, accessToken) {
+    return this.makeRequest('/chat/saved', turn, 1, accessToken);
+  }
+
   /** POST /api/search — standalone search endpoint. */
   async search(query, searchType = 'synthesized', maxResults = null, context = null) {
     return this.makeRequest('/search', {
@@ -90,18 +94,27 @@ class APIClient {
   }
 
   /** Core POST helper with retry on network/5xx errors. */
-  async makeRequest(endpoint, payload, retries = API_CONFIG.RETRY_ATTEMPTS) {
+  async makeRequest(endpoint, payload, retries = API_CONFIG.RETRY_ATTEMPTS, accessToken) {
     const url = `${this.baseURL}${endpoint}`;
 
     try {
       const response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
         body: JSON.stringify(payload),
         mode: 'cors',
       });
 
       if (!response.ok) {
+        if (accessToken) {
+          const result = await response.json().catch(() => null);
+          const error = new Error(result?.error || 'Saved chat is temporarily unavailable.');
+          error.status = response.status;
+          throw error;
+        }
         const errorText = await response.text();
         throw new Error(`HTTP ${response.status}: ${errorText || response.statusText}`);
       }
@@ -114,7 +127,7 @@ class APIClient {
     } catch (error) {
       if (retries > 0 && this.isRetryableError(error)) {
         await this.delay(API_CONFIG.RETRY_DELAY);
-        return this.makeRequest(endpoint, payload, retries - 1);
+        return this.makeRequest(endpoint, payload, retries - 1, accessToken);
       }
       throw error;
     }
@@ -122,6 +135,7 @@ class APIClient {
 
   isRetryableError(error) {
     if (error?.name === 'TypeError') return true; // network failure
+    if (error?.status) return error.status >= 500;
     const match = /HTTP (\d{3})/.exec(error?.message || '');
     return match ? Number(match[1]) >= 500 : false;
   }

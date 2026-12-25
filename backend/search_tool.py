@@ -71,7 +71,7 @@ class SearchToolManager:
                 tools=tools,
                 llm=self.llm,
                 agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-                verbose=True,
+                verbose=False,
                 max_iterations=3,
                 early_stopping_method="generate"
             )
@@ -94,7 +94,7 @@ class SearchToolManager:
             Dict[str, Any]: Search results with synthesized response
         """
         try:
-            logger.info(f"Processing search request: {query[:100]}...")
+            logger.info("Processing search request")
             
             # Use robust search with fallbacks
             search_data = self._robust_search(query)
@@ -128,7 +128,7 @@ class SearchToolManager:
             Dict[str, Any]: Raw search results
         """
         try:
-            logger.info(f"Processing simple search request: {query[:100]}...")
+            logger.info("Processing simple search request")
             
             # Perform robust search
             search_data = self._robust_search(query)
@@ -162,7 +162,7 @@ class SearchToolManager:
             Dict[str, Any]: Contextual search results
         """
         try:
-            logger.info(f"Processing contextual search request: {query[:100]}...")
+            logger.info("Processing contextual search request")
             
             # Create enhanced query with context
             enhanced_query = f"Context: {context}\n\nSearch for: {query}"
@@ -203,7 +203,7 @@ class SearchToolManager:
             all_results = []
             
             for i, query in enumerate(queries):
-                logger.info(f"Processing query {i+1}/{len(queries)}: {query[:50]}...")
+                logger.info("Processing search query %s of %s", i + 1, len(queries))
                 
                 if synthesize:
                     result = self.search_and_synthesize(query)

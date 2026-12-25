@@ -94,18 +94,16 @@ Detailed implementation blueprints are fully documented in dedicated specificati
 
 ### Priority 1: Semantic Caching & Persistent Chat Memory
 *Full guide: [`docs/priority_1_semantic_caching_and_storage.md`](file:///D:/College/Secondary/Projects/Jurista/docs/priority_1_semantic_caching_and_storage.md)*
-- [ ] **TASK-P1.1: Supabase Free-Tier Provisioning**
-  - Create a Supabase PostgreSQL instance (Free 500 MB).
-  - Execute SQL migration: enable `pgvector` extension.
-  - Create `chat_threads`, `chat_messages`, and `query_cache` tables.
-- [ ] **TASK-P1.2: Free Embedding Integration**
-  - Add helper in `backend/` using Google Gemini's free `text-embedding-004` (1500 RPM).
-- [ ] **TASK-P1.3: Semantic Caching Middleware**
-  - Implement cache interception logic in `/api/chat`:
-    - Embed incoming query.
-    - Run cosine similarity query against `query_cache` with strict $\ge 0.94$ threshold.
-    - If hit: return cached answer immediately (<20ms, 0 API tokens).
-    - If miss: run Gemini chain $\rightarrow$ write answer and embedding to `query_cache`.
+- [x] **TASK-P1.1: Supabase Free-Tier Provisioning**
+  - Apply the reviewed FAQ schema with `pgvector` and the account-owned chat tables.
+- [x] **TASK-P1.2: Embedding Integration**
+  - Use Gemini Embedding 2 with 768 dimensions for reviewed public FAQ matches.
+- [x] **TASK-P1.3: Reviewed FAQ Cache**
+  - Serve exact and semantic matches for eligible first-turn FAQs with their sources.
+  - Fall back to live chat for ambiguous, contextual, and out-of-scope questions.
+- [x] **TASK-P1.4: Supabase Auth and Persistent Chat History**
+  - Keep guest conversations in browser storage. Save signed-in turns to owner-scoped Supabase tables.
+  - Restore chat history on a second session, cascade thread deletion, and verify isolation with another account.
 
 ### Priority 2: Single-Pass Multi-Perspective Judicial Reasoning
 - [ ] **TASK-P2.1: Judicial Bench Prompt Formulation**

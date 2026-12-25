@@ -5,8 +5,10 @@ import { Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react';
 import ChatSidebar from '../components/chat/ChatSidebar';
 import JuristaMark from '../components/ui/JuristaMark';
 import ChatArea from '../components/chat/ChatArea';
+import AccountControl from '../components/chat/AccountControl';
 import { ChatProvider, useChatContext } from '../contexts/ChatContext';
 import { useThemeContext } from '../contexts/ThemeContext';
+import { useAuth } from '../hooks/useAuth';
 
 /**
  * Chat page — Harvey-style full-screen legal workspace.
@@ -14,8 +16,12 @@ import { useThemeContext } from '../contexts/ThemeContext';
  * so connection polling only runs inside the workspace.
  */
 export default function ChatPage() {
+  const { pending, session } = useAuth();
+  if (pending) {
+    return <p role="status" className="grid h-[100svh] place-items-center">Opening the legal workspace…</p>;
+  }
   return (
-    <ChatProvider>
+    <ChatProvider key={session ? `account:${session.user.id}` : 'guest'} session={session}>
       <ChatWorkspace />
     </ChatProvider>
   );
@@ -121,6 +127,8 @@ function ChatWorkspace() {
           >
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+
+          <AccountControl />
 
           <Link
             to="/"

@@ -9,7 +9,7 @@ import { IS_LOCAL } from '../../lib/constants';
 
 /** Main chat column: connection banner, messages, welcome state, composer. */
 export function ChatArea() {
-  const { activeThread, isLoading, error, connection } = useChatContext();
+  const { activeThread, isLoading, error, connection, historyLoading, historyError, retryHistory } = useChatContext();
   const messages = activeThread?.messages || [];
   const scrollRef = useRef(null);
   const pinnedToBottom = useRef(true);
@@ -43,17 +43,28 @@ export function ChatArea() {
 
       {/* Messages viewport */}
       <div ref={scrollRef} className="scrollbar-slim flex-1 overflow-y-auto">
-        {messages.length === 0 ? (
+        {historyLoading && messages.length === 0 ? (
+          <p role="status" className="p-5 text-sm text-[var(--text-muted)]">Restoring saved history…</p>
+        ) : isLoading && messages.length === 0 ? (
+          <div className="mx-auto max-w-3xl px-4 py-6"><TypingIndicator /></div>
+        ) : messages.length === 0 ? (
           <WelcomeScreen error={error} onSuggestion={(text) => sendMessageSuggestion(text)} />
         ) : (
           <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6">
             {messages.map((message, i) => (
-              <MessageBubble key={message.timestamp || i} message={message} />
+              <MessageBubble key={message.id ?? i} message={message} />
             ))}
             {isLoading && <TypingIndicator />}
           </div>
         )}
       </div>
+
+      {historyError && (
+        <div role="alert" className="mx-auto flex w-full max-w-3xl items-center justify-between gap-2 p-4 text-sm text-[var(--error)]">
+          <span>{historyError}</span>
+          <button type="button" className="underline" onClick={retryHistory}>Retry</button>
+        </div>
+      )}
 
       {/* In-conversation error banner — errors were previously silent after the
           first message; surface them above the composer */}

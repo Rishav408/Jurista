@@ -47,14 +47,17 @@ def embed_question(question: str) -> list[float]:
     return values
 
 
-def supabase_post(path: str, payload: dict | list[dict], *, prefer: str | None = None):
-    """Use the server-side Supabase Data API without adding an SDK dependency."""
+def supabase_post(path: str, payload: dict | list[dict], *, prefer: str | None = None,
+                  access_token: str | None = None):
+    """Use the Data API as the signed-in user or as the backend service."""
     url = Config.SUPABASE_URL.rstrip("/")
-    key = Config.SUPABASE_KEY
+    key = Config.SUPABASE_PUBLISHABLE_KEY if access_token else Config.SUPABASE_KEY
     if not url.startswith("https://") or not key:
         raise ValueError("Missing HTTPS Supabase configuration")
     headers = {"apikey": key}
-    if key.startswith("eyJ"):  # Legacy JWT service_role key.
+    if access_token:
+        headers["Authorization"] = f"Bearer {access_token}"
+    elif key.startswith("eyJ"):  # Legacy JWT service_role key.
         headers["Authorization"] = f"Bearer {key}"
     if prefer:
         headers["Prefer"] = prefer

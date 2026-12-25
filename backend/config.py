@@ -47,6 +47,7 @@ class Config:
     FAQ_CACHE_MIN_SIMILARITY = os.environ.get('FAQ_CACHE_MIN_SIMILARITY', '')
     SUPABASE_URL = os.environ.get('SUPABASE_URL', '')
     SUPABASE_KEY = os.environ.get('SUPABASE_KEY', '')
+    SUPABASE_PUBLISHABLE_KEY = os.environ.get('SUPABASE_PUBLISHABLE_KEY', '')
     
     @classmethod
     def validate_config(cls) -> bool:

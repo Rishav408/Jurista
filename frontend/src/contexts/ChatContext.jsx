@@ -7,8 +7,8 @@ const ChatContext = createContext(null);
  * Single source of truth for chat state: threads, messages, connection
  * status, document attachment, search toggle, and theme access.
  */
-export function ChatProvider({ children }) {
-  const value = useChatApp();
+export function ChatProvider({ children, session }) {
+  const value = useChatApp(session);
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 }
 

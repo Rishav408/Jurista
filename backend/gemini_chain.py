@@ -115,25 +115,20 @@ class GeminiChainManager:
             session_id = "default"
         
         if session_id not in self.conversation_chains:
-            # Create memory for this session
-            memory = ConversationBufferMemory(
-                memory_key="chat_history",
-                return_messages=True,
-                max_token_limit=self.config.CONVERSATION_MEMORY_SIZE * 100
-            )
-            
-            # Create conversation chain for this session
-            chain = ConversationChain(
-                llm=self.llm,
-                memory=memory,
-                prompt=self.prompt_template,
-                verbose=True
-            )
-            
-            self.memories[session_id] = memory
+            chain = self._create_conversation_chain()
+            self.memories[session_id] = chain.memory
             self.conversation_chains[session_id] = chain
             
         return self.conversation_chains[session_id]
+
+    def _create_conversation_chain(self, history: Optional[List[Dict[str, str]]] = None):
+        memory = ConversationBufferMemory(memory_key="chat_history", return_messages=True)
+        for message in history or []:
+            if message["role"] == "user":
+                memory.chat_memory.add_user_message(message["content"])
+            else:
+                memory.chat_memory.add_ai_message(message["content"])
+        return ConversationChain(llm=self.llm, memory=memory, prompt=self.prompt_template, verbose=False)
 
     def remember_faq_answer(self, session_id: str, question: str, answer: str) -> bool:
         """Record a cached first turn so follow-up questions retain the context."""
@@ -143,7 +138,8 @@ class GeminiChainManager:
         memory.save_context({"input": question}, {"response": answer})
         return True
 
-    def chat(self, user_input: str, session_id: Optional[str] = None) -> Dict[str, Any]:
+    def chat(self, user_input: str, session_id: Optional[str] = None,
+             *, history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """
         Process a user chat message through the Gemini chain.
         
@@ -155,17 +151,19 @@ class GeminiChainManager:
             Dict[str, Any]: Response containing AI reply and metadata
         """
         try:
-            logger.info(f"Processing chat request for session {session_id}: {user_input[:100]}...")
+            logger.info("Processing chat request")
             
             # Get or create session-specific chain
-            conversation_chain = self._get_or_create_session_chain(session_id)
+            conversation_chain = (
+                self._get_or_create_session_chain(session_id) if history is None
+                else self._create_conversation_chain(history)
+            )
             
             # Execute conversation chain
             response = conversation_chain.predict(input=user_input)
             
             # Get conversation history for this session
-            memory = self.memories.get(session_id or "default")
-            chat_history = memory.chat_memory.messages if memory else []
+            chat_history = conversation_chain.memory.chat_memory.messages
             
             result = {
                 "response": response,
@@ -182,7 +180,8 @@ class GeminiChainManager:
             logger.error(f"Error processing chat request: {e}")
             raise
     
-    def chat_with_context(self, user_input: str, context: str, session_id: Optional[str] = None) -> Dict[str, Any]:
+    def chat_with_context(self, user_input: str, context: str, session_id: Optional[str] = None,
+                          *, history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
         """
         Process a user message with additional context.
         
@@ -195,12 +194,15 @@ class GeminiChainManager:
             Dict[str, Any]: Response containing AI reply and metadata
         """
         try:
-            logger.info(f"Processing chat with context request: {user_input[:100]}...")
+            logger.info("Processing document chat request")
             
             # Create enhanced prompt with context and use the session-specific chain
             enhanced_input = f"Context: {context}\n\nUser Question: {user_input}"
 
-            conversation_chain = self._get_or_create_session_chain(session_id)
+            conversation_chain = (
+                self._get_or_create_session_chain(session_id) if history is None
+                else self._create_conversation_chain(history)
+            )
             response = conversation_chain.predict(input=enhanced_input)
             
             result = {

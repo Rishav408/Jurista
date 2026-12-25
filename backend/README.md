@@ -331,3 +331,13 @@ The Flask API can serve reviewed public FAQs from Supabase. It starts with the c
 6. Calibrate with public paraphrases on the deployed service, then set `FAQ_CACHE_MIN_SIMILARITY` between 0 and 1 to enable semantic matching. Test `What does Article 21 protect?` and near-misses involving a different article, a different jurisdiction, or negation. Measure warm hit and miss times separately from Render cold starts. To turn the whole cache off, set `ENABLE_FAQ_CACHE=false`.
 
 Run `python -m unittest -v test_faq_cache` from `backend/` for the offline regressions. Cache provider errors fall through to normal chat. User questions and generated answers are never inserted into the shared cache. Cloud chat history is a separate feature.
+
+## Accounts and saved chat history
+
+Apply [the saved history migration](migrations/002_persistent_chat_history.sql) to the same Supabase project. Configure `SUPABASE_URL`, `SUPABASE_KEY` (the existing server key), and `SUPABASE_PUBLISHABLE_KEY` on the Flask service. For the Firebase build, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Only the public key belongs in the browser bundle.
+
+Sign in with the email and password for an existing Supabase Auth account. To offer self-service signup, configure [Supabase Auth confirmation email with custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp), add the deployed `/chat` URL to the allowed redirects, and build with `VITE_SUPABASE_ALLOW_SIGNUP=true`. The default exposes sign-in for existing or provisioned accounts.
+
+Guest conversations remain in the browser and are kept separate when signing in or out. Signed-in threads reload across devices and use recent saved messages as the assistant's conversation context. Deleting a thread also deletes its messages. Extracted document text stays out of the history database. A saved question or answer may still contain text the user or assistant quoted.
+
+Run `python -m unittest -v test_faq_cache test_saved_chat` from `backend/`. For a deployment check, sign in twice with one test account and once with a different account. Send a message, confirm it appears with its source in the second session, verify the other account cannot read or delete it, then delete it from the second session and refresh the first.

@@ -11,7 +11,7 @@ export function ThreadItem({ thread, active, onSelect, onRename, onDelete }) {
   const menuRef = useRef(null);
   const inputRef = useRef(null);
 
-  const messageCount = thread.messages?.length || 0;
+  const messageCount = thread.messageCount ?? thread.messages?.length ?? 0;
 
   const toggleMenu = () => {
     // Flip upward when there's no room below — the sidebar clips overflow, so

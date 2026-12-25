@@ -80,7 +80,7 @@ Jurista is a two-part application: a React single-page app and a Python REST API
 
 ### Prerequisites
 
-- **Node.js ≥ 18** (20+ recommended)
+- **Node.js ≥ 22** for the frontend build and Supabase SDK
 - **Python 3.11** (pinned by `backend/.python-version`)
 - A **Google Gemini API key** — free at [makersuite.google.com/app/apikey](https://makersuite.google.com/app/apikey)
 

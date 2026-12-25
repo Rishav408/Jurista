@@ -25,6 +25,8 @@ export function ChatSidebar({ onClose }) {
     attachedDocument,
     removeDocument,
     connection,
+    session,
+    historyLoading,
   } = useChatContext();
 
   const [query, setQuery] = useState('');
@@ -125,7 +127,7 @@ export function ChatSidebar({ onClose }) {
           ))}
           {visibleThreads.length === 0 && (
             <li className="rounded-xl border border-dashed border-[var(--border)] p-3.5 text-center text-xs text-[var(--text-muted)]">
-              {query ? 'No matching chats found' : 'No chats yet'}
+              {historyLoading ? 'Loading saved chats…' : query ? 'No matching chats found' : 'No chats yet'}
             </li>
           )}
         </ul>
@@ -175,11 +177,11 @@ export function ChatSidebar({ onClose }) {
         </div>
         <div className="flex items-center gap-2.5">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-navy text-[11px] font-semibold text-white dark:bg-navy-light">
-            R
+            {(session?.user.email?.[0] || (session ? 'A' : 'G')).toUpperCase()}
           </span>
-          <div className="flex-1 leading-tight">
-            <p className="text-xs font-medium">Rishav Singh</p>
-            <p className="text-[10px] text-[var(--text-muted)]">Free Plan</p>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-xs font-medium">{session?.user.email || (session ? 'Signed in' : 'Guest')}</p>
+            <p className="text-[10px] text-[var(--text-muted)]">{session ? 'Saved to your account' : 'Chats stay on this device'}</p>
           </div>
           <button
             onClick={toggle}

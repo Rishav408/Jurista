@@ -16,6 +16,8 @@ export function ChatInput() {
     attachedDocument,
     uploadDocument,
     validateFile,
+    historyLoading,
+    historyError,
   } = useChatContext();
 
   const [value, setValue] = useState('');
@@ -46,12 +48,12 @@ export function ChatInput() {
     return () => window.removeEventListener('jurista:prefill-prompt', onPrefill);
   }, []);
 
-  const submit = () => {
+  const submit = async () => {
     const message = value.trim();
-    if (!message || isLoading) return;
+    if (blocked) return;
     setValue('');
     setUploadState(null);
-    sendMessage(message);
+    if (!await sendMessage(message)) setValue((current) => current || message);
   };
 
   const onKeyDown = (e) => {
@@ -91,7 +93,7 @@ export function ChatInput() {
   const resetFileInput = () => setFileInputKey((k) => k + 1);
 
   const disableSearchBecauseDoc = !!attachedDocument;
-  const blocked = isLoading || !value.trim() || value.length > MAX_CHARS;
+  const blocked = isLoading || historyLoading || historyError || !value.trim() || value.length > MAX_CHARS;
 
   return (
     <div className="pb-[calc(1rem+env(safe-area-inset-bottom))]">

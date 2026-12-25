@@ -10,7 +10,10 @@ import { API_CONFIG } from '../lib/constants';
  *   - web search enabled → /chat/force-search
  *   - otherwise          → /chat/intelligent
  */
-export function useChat({ activeThreadId, getThread, pushUserMessage, appendMessages }) {
+export function useChat({
+  activeThreadId, getThread, pushUserMessage, appendMessages,
+  sendSavedMessage, historyLoading, historyError,
+}) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [searchEnabled, setSearchEnabled] = useState(false);
@@ -20,17 +23,21 @@ export function useChat({ activeThreadId, getThread, pushUserMessage, appendMess
   const sendMessage = useCallback(
     async (message) => {
       const trimmed = (message || '').trim();
-      if (!trimmed || inFlight.current || !activeThreadId) return;
+      if (!trimmed || inFlight.current || historyLoading || historyError || (!activeThreadId && !sendSavedMessage)) {
+        return false;
+      }
 
       inFlight.current = true;
       setIsLoading(true);
       setError(null);
 
-      const allowFaqCache = getThread(activeThreadId)?.messages?.length === 0;
-      // Optimistically add the user message.
-      pushUserMessage(activeThreadId, trimmed);
-
       try {
+        if (sendSavedMessage) {
+          await sendSavedMessage(activeThreadId, trimmed, attachedDocument, searchEnabled);
+          return true;
+        }
+        const allowFaqCache = getThread(activeThreadId)?.messages?.length === 0;
+        pushUserMessage(activeThreadId, trimmed);
         let response;
         if (attachedDocument) {
           response = await api.sendMessage(trimmed, activeThreadId, attachedDocument.text);
@@ -66,14 +73,17 @@ export function useChat({ activeThreadId, getThread, pushUserMessage, appendMess
             timestamp: response?.timestamp || new Date().toISOString(),
           },
         ]);
+        return true;
       } catch (err) {
         setError(friendlyError(err));
+        return false;
       } finally {
         inFlight.current = false;
         setIsLoading(false);
       }
     },
-    [activeThreadId, getThread, attachedDocument, searchEnabled, pushUserMessage, appendMessages]
+    [activeThreadId, getThread, attachedDocument, searchEnabled, pushUserMessage, appendMessages,
+      sendSavedMessage, historyLoading, historyError]
   );
 
   const toggleSearch = useCallback(() => {

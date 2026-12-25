@@ -99,7 +99,7 @@ def chat():
         if cached:
             return cached
         
-        logger.info(f"Chat request received: {chat_request.query[:100]}...")
+        logger.info("Chat request received")
         
         # Process chat request
         if chat_request.context:
@@ -154,7 +154,7 @@ def intelligent_chat():
         if cached:
             return cached
         
-        logger.info(f"Intelligent chat request received: {chat_request.query[:100]}...")
+        logger.info("Intelligent chat request received")
         
         # Process intelligent chat request
         response = intelligent_search.intelligent_chat(
@@ -198,7 +198,7 @@ def force_search_chat():
         data = request.get_json()
         chat_request = ChatRequest(**data)
         
-        logger.info(f"Force search chat request received: {chat_request.query[:100]}...")
+        logger.info("Force search chat request received")
         
         # Process forced search chat request
         response = intelligent_search.force_search_chat(

@@ -8,14 +8,15 @@ import { makeThreadId, titleFromMessage } from '../lib/utils';
  *
  * Includes migration from the pre-rebrand `nyaya_*` keys.
  */
-export function useThreads() {
-  const [threads, setThreads] = useState(() => loadThreads());
+export function useThreads(enabled = true) {
+  const [threads, setThreads] = useState(() => enabled ? loadThreads() : []);
   const [activeThreadId, setActiveThreadId] = useState(
-    () => localStorage.getItem(STORAGE_KEYS.activeThread) || null
+    () => enabled ? localStorage.getItem(STORAGE_KEYS.activeThread) : null
   );
 
   // ── Migration from legacy storage (runs once at mount) ────────────────────
   useEffect(() => {
+    if (!enabled) return;
     try {
       if (!localStorage.getItem(STORAGE_KEYS.threads) && localStorage.getItem('nyaya_threads')) {
         localStorage.setItem(STORAGE_KEYS.threads, localStorage.getItem('nyaya_threads'));
@@ -35,15 +36,15 @@ export function useThreads() {
       console.warn('Storage migration notice:', error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [enabled]);
 
   // Guarantee at least one thread exists.
   useEffect(() => {
-    if (threads.length === 0) {
+    if (enabled && threads.length === 0) {
       createThread('New Chat', { skipActiveGuard: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [threads.length]);
+  }, [enabled, threads.length]);
 
   /** Recompute active thread fallback if the id points nowhere. */
   useEffect(() => {

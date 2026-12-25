@@ -140,7 +140,7 @@ class IntelligentSearchManager:
             Tuple[bool, str]: (should_search, reason)
         """
         try:
-            logger.info(f"Analyzing query for search decision: {query[:100]}...")
+            logger.info("Analyzing chat request for search")
             
             # Get decision from LLM
             decision_response = self.decision_chain.run(query=query)
@@ -167,7 +167,8 @@ class IntelligentSearchManager:
             # Fallback to no search on error
             return False, "error in decision making"
     
-    def intelligent_chat(self, user_input: str, session_id: Optional[str] = None) -> Dict[str, Any]:
+    def intelligent_chat(self, user_input: str, session_id: Optional[str] = None,
+                         *, history: Optional[list[dict[str, str]]] = None) -> Dict[str, Any]:
         """
         Process a user query with intelligent search integration.
         
@@ -179,7 +180,7 @@ class IntelligentSearchManager:
             Dict[str, Any]: Enhanced response with search integration
         """
         try:
-            logger.info(f"Processing intelligent chat request: {user_input[:100]}...")
+            logger.info("Processing intelligent chat request")
             
             # Step 1: Determine if search is needed
             should_search, search_reason = self.should_search(user_input)
@@ -188,7 +189,8 @@ class IntelligentSearchManager:
             from gemini_chain import gemini_chain
             initial_response = gemini_chain.chat(
                 user_input=user_input,
-                session_id=session_id
+                session_id=session_id,
+                history=history,
             )
             
             result = {
@@ -266,7 +268,8 @@ class IntelligentSearchManager:
             logger.error(f"Error in intelligent chat: {e}")
             raise
     
-    def force_search_chat(self, user_input: str, session_id: Optional[str] = None) -> Dict[str, Any]:
+    def force_search_chat(self, user_input: str, session_id: Optional[str] = None,
+                          *, history: Optional[list[dict[str, str]]] = None) -> Dict[str, Any]:
         """
         Process a user query with forced web search integration.
         
@@ -278,13 +281,14 @@ class IntelligentSearchManager:
             Dict[str, Any]: Response with forced search integration
         """
         try:
-            logger.info(f"Processing forced search chat request: {user_input[:100]}...")
+            logger.info("Processing forced search chat request")
             
             # Get initial LLM response
             from gemini_chain import gemini_chain
             initial_response = gemini_chain.chat(
                 user_input=user_input,
-                session_id=session_id
+                session_id=session_id,
+                history=history,
             )
             
             result = {

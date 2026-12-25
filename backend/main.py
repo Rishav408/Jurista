@@ -11,6 +11,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from config import Config
 from routes import chat_bp, search_bp, upload_bp
+from saved_chat import saved_chat_bp
 
 def create_app():
     """
@@ -67,6 +68,7 @@ def create_app():
     app.register_blueprint(chat_bp, url_prefix='/api')
     app.register_blueprint(search_bp, url_prefix='/api')
     app.register_blueprint(upload_bp, url_prefix='/api')
+    app.register_blueprint(saved_chat_bp, url_prefix='/api')
     
     # Health check endpoint
     @app.route('/health')
