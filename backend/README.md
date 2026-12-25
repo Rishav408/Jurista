@@ -68,6 +68,8 @@ The unit tests exercise reasoning call counts, source handling, cache routing, a
 
 Set `ENABLE_MULTI_PERSPECTIVE_REASONING=true` locally or in staging to try the Priority 2 path. The flag defaults to `false`. The [reasoning plan](../docs/priority_2_judicial_multi_perspective_reasoning.md) links the synthetic questions, expected answers, and rollout checks.
 
+Live search uses structured DuckDuckGo results through DDGS, with Yahoo as a fallback. If neither backend returns usable excerpts with links, chat continues without claiming live grounding.
+
 ## Deployment
 
 Render builds from `backend/` with `pip install -r requirements.txt` and starts the Flask factory through [`render.yaml`](render.yaml) or [`Procfile`](Procfile). Set the Gemini key and a deployment secret in the service environment. If setting `ALLOWED_ORIGINS`, include the actual Firebase origin, `https://jurista408.web.app` for the current deployment. Apply the database migrations and configure the backend before releasing a frontend build that enables account history.

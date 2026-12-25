@@ -102,15 +102,16 @@ class ReasoningTests(unittest.TestCase):
         retrieve.side_effect = [
             RuntimeError("unavailable"),
             {"search_response": "Web search temporarily unavailable", "search_method": "fallback"},
+            {"search_response": "A result without a source URL", "search_method": "duckduckgo"},
         ]
-        for index in range(2):
+        for index in range(3):
             result = self.client.post("/api/chat/force-search", json={
                 "query": FIXTURES["search_dispute"]["question"], "session_id": f"fallback-{index}",
             })
             self.assertFalse(result.json["data"]["search_used"])
             self.assertNotIn("sources", result.json["data"])
             self.assertIn('"web_results": null', self.llm.prompts[-1])
-        self.assertEqual(len(self.llm.prompts), 2)
+        self.assertEqual(len(self.llm.prompts), 3)
 
     @patch("routes.lookup_faq", return_value={"response": "Reviewed FAQ", "sources": [SOURCE]})
     def test_reviewed_faq_bypasses_reasoning_and_search(self, lookup):

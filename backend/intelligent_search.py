@@ -224,7 +224,8 @@ class IntelligentSearchManager:
                     )
                     
                     # Check if search actually returned results
-                    if search_results and search_results.get("search_response"):
+                    if (search_results and search_results.get("search_used") is not False
+                            and search_results.get("search_response")):
                         # Synthesize with initial response
                         enhanced_response = self.synthesis_chain.run(
                             query=user_input,
@@ -321,7 +322,8 @@ class IntelligentSearchManager:
                     max_results=self.config.SEARCH_MAX_RESULTS
                 )
                 
-                if search_results and search_results.get("search_response"):
+                if (search_results and search_results.get("search_used") is not False
+                        and search_results.get("search_response")):
                     # Synthesize with initial response
                     enhanced_response = self.synthesis_chain.run(
                         query=user_input,
@@ -380,8 +382,8 @@ class IntelligentSearchManager:
                 )
                 excerpts = (results.get("search_response") or "").strip()
                 method = results.get("search_method", "unknown")
-                if excerpts and excerpts.casefold() != "no search results found" and method != "fallback":
-                    sources = results.get("sources") or []
+                sources = results.get("sources") or []
+                if excerpts and sources and results.get("search_used") is not False and method != "fallback":
                     evidence = {"excerpts": excerpts[:12000], "sources": sources}
                     search_metadata = {
                         "sources": sources,

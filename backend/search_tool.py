@@ -1,13 +1,13 @@
 """
 Online search tool integration using LangChain.
 
-This module provides search capabilities using LangChain's community tools
-for retrieving external knowledge and integrating it with Gemini responses.
+Retrieves structured search results and integrates them with Gemini responses.
 """
 
 import logging
 from typing import Dict, List, Optional, Any
-from langchain_community.tools import DuckDuckGoSearchRun
+from urllib.parse import urlsplit
+from ddgs import DDGS
 from langchain.tools import Tool
 from langchain.agents import initialize_agent, AgentType
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -28,7 +28,6 @@ class SearchToolManager:
     def __init__(self):
         """Initialize the search tool manager."""
         self.config = get_config()
-        self.search_tool = None
         self.llm = None
         self.search_agent = None
         self._initialize_components()
@@ -45,24 +44,14 @@ class SearchToolManager:
                 convert_system_message_to_human=True
             )
             
-            # Initialize DuckDuckGo search tool with retry logic
-            self.search_tool = DuckDuckGoSearchRun()
-            
-            # Add fallback search methods
-            self.search_methods = [
-                self._search_duckduckgo,
-                self._search_fallback,
-                self._search_simple
-            ]
-            
             # Create search tools list
             tools = [
                 Tool(
-                    name="DuckDuckGo Search",
+                    name="Web Search",
                     description="Search for current information on the internet. "
                                "Use this tool when you need to find recent or specific information "
                                "that might not be in your training data.",
-                    func=self.search_tool.run
+                    func=lambda query: self._robust_search(query)["content"]
                 )
             ]
             
@@ -97,7 +86,7 @@ class SearchToolManager:
             logger.info("Processing search request")
             
             # Use robust search with fallbacks
-            search_data = self._robust_search(query)
+            search_data = self._robust_search(query, max_results)
             
             result = {
                 "query": query,
@@ -106,7 +95,7 @@ class SearchToolManager:
                 "search_method": search_data.get("search_method", "unknown"),
                 "model": self.config.GEMINI_MODEL,
                 "timestamp": self._get_timestamp(),
-                "search_used": True
+                "search_used": bool(search_data["sources"])
             }
             
             logger.info("Search request processed successfully")
@@ -131,7 +120,7 @@ class SearchToolManager:
             logger.info("Processing simple search request")
             
             # Perform robust search
-            search_data = self._robust_search(query)
+            search_data = self._robust_search(query, max_results)
             
             result = {
                 "query": query,
@@ -249,126 +238,51 @@ class SearchToolManager:
             logger.error(f"Error processing multi-query search: {e}")
             raise
     
-    def _search_duckduckgo(self, query: str) -> Dict[str, Any]:
-        """Primary DuckDuckGo search method with source extraction."""
-        try:
-            search_results = self.search_tool.run(query)
-            
-            # Try to extract sources from the search results
-            sources = self._extract_sources_from_text(search_results)
-            
-            return {
-                "content": search_results,
-                "sources": sources,
-                "search_method": "duckduckgo"
-            }
-        except Exception as e:
-            logger.warning(f"DuckDuckGo search failed: {e}")
-            raise
-    
-    def _search_fallback(self, query: str) -> Dict[str, Any]:
-        """Fallback search method using web scraping."""
-        try:
-            import requests
-            from bs4 import BeautifulSoup
-            import urllib.parse
-            
-            # Use a different search approach
-            search_url = f"https://www.google.com/search?q={urllib.parse.quote(query)}"
-            headers = {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-            }
-            
-            response = requests.get(search_url, headers=headers, timeout=10)
-            soup = BeautifulSoup(response.content, 'html.parser')
-            
-            # Extract search results with sources
-            results = []
-            sources = []
-            
-            for result in soup.find_all('div', class_='g')[:3]:  # Get top 3 results
-                title_elem = result.find('h3')
-                desc_elem = result.find('span', class_='aCOpRe')
-                link_elem = result.find('a')
-                
-                if title_elem and desc_elem:
-                    title = title_elem.get_text()
-                    description = desc_elem.get_text()
-                    results.append(f"{title}: {description}")
-                    
-                    # Extract URL if available
-                    if link_elem and link_elem.get('href'):
-                        url = link_elem.get('href')
-                        if url.startswith('/url?q='):
-                            url = url.split('/url?q=')[1].split('&')[0]
-                        sources.append({
-                            "title": title,
-                            "url": url,
-                            "description": description
-                        })
-            
-            return {
-                "content": "\n".join(results) if results else "No search results found",
-                "sources": sources,
-                "search_method": "google_fallback"
-            }
-            
-        except Exception as e:
-            logger.warning(f"Fallback search failed: {e}")
-            raise
-    
-    def _search_simple(self, query: str) -> Dict[str, Any]:
-        """Simple fallback that returns a basic response."""
-        return {
-            "content": f"Search query: {query}\nNote: Web search temporarily unavailable. Using AI knowledge only.",
-            "sources": [],
-            "search_method": "fallback"
-        }
-    
-    def _extract_sources_from_text(self, text: str) -> List[Dict[str, str]]:
-        """Extract source URLs from search result text."""
-        import re
-        
-        sources = []
-        # Look for URLs in the text
-        url_pattern = r'https?://[^\s<>"{}|\\^`\[\]]+'
-        urls = re.findall(url_pattern, text)
-        
-        for i, url in enumerate(urls[:5]):  # Limit to 5 sources
-            # Try to extract title from surrounding text
-            title = f"Source {i+1}"
-            sources.append({
-                "title": title,
-                "url": url,
-                "description": "Web search result"
-            })
-        
-        return sources
-
-    def _robust_search(self, query: str) -> Dict[str, Any]:
-        """Robust search with multiple fallback methods."""
-        for i, method in enumerate(self.search_methods):
+    def _robust_search(self, query: str, max_results: Optional[int] = None) -> Dict[str, Any]:
+        """Return linkable sources and excerpts from the first usable backend."""
+        limit = min(10, max(1, max_results or self.config.SEARCH_MAX_RESULTS))
+        client = DDGS(timeout=min(8, self.config.SEARCH_TIMEOUT))
+        for provider, method in (("duckduckgo", "duckduckgo"), ("yahoo", "yahoo_fallback")):
             try:
-                logger.info(f"Trying search method {i+1}/{len(self.search_methods)}")
-                result = method(query)
-                if isinstance(result, dict):
-                    if result.get("content") and len(result["content"].strip()) > 10:
-                        logger.info(f"Search method {i+1} succeeded")
-                        return result
-                elif isinstance(result, str) and len(result.strip()) > 10:
-                    logger.info(f"Search method {i+1} succeeded")
+                results = client.text(query, backend=provider, max_results=limit)
+                sources = self._linkable_sources(results)
+                if sources:
                     return {
-                        "content": result,
-                        "sources": [],
-                        "search_method": f"method_{i+1}"
+                        "content": "\n\n".join(
+                            f"{source['title']}\n{source['url']}\n{source['description']}"
+                            for source in sources
+                        ),
+                        "sources": sources,
+                        "search_method": method,
                     }
-            except Exception as e:
-                logger.warning(f"Search method {i+1} failed: {e}")
+            except Exception as error:
+                logger.warning("Search backend %s failed (%s)", provider, type(error).__name__)
+
+        return {
+            "content": "Web search returned no sources. The answer could not be checked against live web results.",
+            "sources": [],
+            "search_method": "fallback",
+        }
+
+    @staticmethod
+    def _linkable_sources(results) -> list[dict[str, str]]:
+        sources = []
+        seen = set()
+        for result in results:
+            url = (result.get("href") or "").strip()
+            title = (result.get("title") or "").strip()
+            description = (result.get("body") or "").strip()
+            if not title or not description or url in seen or any(char.isspace() for char in url):
                 continue
-        
-        # If all methods fail, return a basic response
-        logger.error("All search methods failed, using fallback")
-        return self._search_simple(query)
+            try:
+                parsed = urlsplit(url)
+                if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username:
+                    continue
+            except ValueError:
+                continue
+            seen.add(url)
+            sources.append({"title": title, "url": url, "description": description})
+        return sources
 
     def _get_timestamp(self) -> str:
         """Get current timestamp in ISO format."""
