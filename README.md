@@ -35,7 +35,7 @@ The live workspace supports sign-in for existing or provisioned accounts. Public
 | --- | --- |
 | Web workspace | React 18, Vite 6, Tailwind CSS, Firebase Hosting |
 | API | Python 3.11, Flask, Pydantic, Gunicorn, Render |
-| Answers and search | Gemini 2.5 Flash in the deployed configuration, LangChain, DuckDuckGo with Yahoo fallback |
+| Answers and search | Gemini 2.5 Flash in the deployed configuration, LangChain, India Code for named central Acts, DuckDuckGo with Yahoo fallback |
 | Authentication and history | Supabase Auth, PostgreSQL, and row-level security |
 | Reviewed FAQ cache | Supabase `pgvector`, Gemini Embedding 2, and a curated FAQ catalog |
 

@@ -68,7 +68,7 @@ The unit tests exercise reasoning call counts, source handling, cache routing, a
 
 Set `ENABLE_MULTI_PERSPECTIVE_REASONING=true` locally or in staging to try the Priority 2 path. The flag defaults to `false`. The [reasoning plan](../docs/priority_2_judicial_multi_perspective_reasoning.md) links the synthetic questions, expected answers, and rollout checks.
 
-Live search uses structured DuckDuckGo results through DDGS, with Yahoo as a fallback. If neither backend returns usable excerpts with links, chat continues without claiming live grounding.
+Live search looks up named central Acts in the [India Code catalog](https://indiacode.gov.in/). The catalog lookup needs no API key and searches title candidates extracted from the search query. When the catalog has no matching Act, search uses DuckDuckGo through DDGS with Yahoo as a fallback. If retrieval returns no usable excerpts with links, chat continues without claiming live grounding.
 
 ## Deployment
 

@@ -15,6 +15,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.prompts import PromptTemplate
 from langchain.chains import LLMChain
 from config import get_config
+from india_code import search_acts
 
 logger = logging.getLogger(__name__)
 
@@ -248,6 +249,9 @@ class SearchToolManager:
     def _robust_search(self, query: str, max_results: Optional[int] = None) -> Dict[str, Any]:
         """Return linkable sources and excerpts from the first usable backend."""
         limit = min(10, max(1, max_results or self.config.SEARCH_MAX_RESULTS))
+        official_sources = search_acts(query, limit, self.config.SEARCH_TIMEOUT)
+        if official_sources:
+            return self._search_result(official_sources, "india_code")
         sites = set(re.findall(r"(?:^|\s)site:([\w.-]+)", query.lower()))
         terms = set(re.findall(r"[^\W\d_]{4,}", re.sub(r"\bsite:\S+", "", query.lower()))) - SEARCH_STOP_WORDS
         client = DDGS(timeout=min(8, self.config.SEARCH_TIMEOUT))
@@ -256,14 +260,7 @@ class SearchToolManager:
                 results = client.text(query, backend=provider, max_results=limit)
                 sources = self._linkable_sources(results, sites, terms)
                 if sources:
-                    return {
-                        "content": "\n\n".join(
-                            f"{source['title']}\n{source['url']}\n{source['description']}"
-                            for source in sources
-                        ),
-                        "sources": sources,
-                        "search_method": method,
-                    }
+                    return self._search_result(sources, method)
             except Exception as error:
                 logger.warning("Search backend %s failed (%s)", provider, type(error).__name__)
 
@@ -271,6 +268,17 @@ class SearchToolManager:
             "content": "Web search returned no sources. The answer could not be checked against live web results.",
             "sources": [],
             "search_method": "fallback",
+        }
+
+    @staticmethod
+    def _search_result(sources: list[dict[str, str]], method: str) -> Dict[str, Any]:
+        return {
+            "content": "\n\n".join(
+                f"{source['title']}\n{source['url']}\n{source['description']}"
+                for source in sources
+            ),
+            "sources": sources,
+            "search_method": method,
         }
 
     @staticmethod
