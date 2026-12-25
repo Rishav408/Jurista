@@ -35,7 +35,7 @@ Jurista/
 │   ├── features.md             # Complete catalogue of baseline & upcoming features
 │   ├── folder_structure.md     # Codebase directory layout & file responsibilities
 │   ├── IDE_Context.md          # Master context file for AI agents & developers
-│   ├── memory.md               # LangChain session memory & vector persistence architecture
+│   ├── memory.md               # Guest history, account ownership, and saved conversations
 │   ├── original_idea_of_project.md # Origin story, Indian legal problems, and decisions
 │   ├── prd.md                  # Product Requirements Document & API contracts
 │   ├── rules.md                # Engineering standards, safety guards & code conventions
@@ -48,24 +48,31 @@ Jurista/
 │   └── priority_4_legal_knowledge_graph_rag.md               # Priority 4: Legal Knowledge Graph (GraphRAG)
 │
 ├── backend/                    # Python Flask 3 REST API & LangChain Orchestration
-│   ├── .env                    # Environment variables (GEMINI_API_KEY, PORT, CORS)
+│   ├── .env                    # Local environment (ignored by Git)
 │   ├── .env.example            # Template for environment configuration
 │   ├── .python-version         # Pinned Python version (3.11)
-│   ├── config.py               # Centralized configuration loader using Pydantic/dotenv
-│   ├── document_loader.py      # In-memory document extraction (PDF, DOCX, TXT)
+│   ├── config.py               # Environment-backed configuration via dotenv
+│   ├── document_loader.py      # Document text extraction (PDF, DOCX, TXT)
+│   ├── faq_cache.py            # Reviewed FAQ eligibility, embedding, and lookup
 │   ├── gemini_chain.py         # Gemini LLM initialization, prompt templates, memory
 │   ├── intelligent_search.py   # Decision-tree router for automatic web search
 │   ├── main.py                 # Flask app factory, blueprint registration, CORS, error handlers
+│   ├── migrations/            # Supabase FAQ cache and owner-scoped history schemas
 │   ├── Procfile                # Gunicorn startup command for Render web service
 │   ├── render.yaml             # Render infrastructure-as-code deployment configuration
 │   ├── requirements.txt        # Backend Python production dependencies
 │   ├── routes.py               # REST API endpoints (/api/chat, /intelligent, /upload, /memory)
+│   ├── saved_chat.py           # Authenticated chat, owner-scoped context, and saved turns
+│   ├── seed_faq_cache.py       # Publish the reviewed FAQ catalog
 │   ├── run.py                  # CLI runner with pre-flight configuration validation
 │   ├── runtime.txt             # Cloud runtime specification (python-3.11.9)
 │   ├── search_tool.py          # DuckDuckGo search integration & result extraction
-│   └── test_backend.py         # Automated API tests and endpoint verification
+│   ├── test_backend.py         # Running-API smoke checks
+│   ├── test_faq_cache.py       # Offline FAQ regressions
+│   └── test_saved_chat.py      # Offline authenticated chat regressions
 │
 ├── frontend/                   # React 18 Single-Page Application (Vite + Tailwind)
+│   ├── .env.example            # Public Supabase client configuration template
 │   ├── index.html              # HTML entry point with root DOM mount
 │   ├── package.json            # Node dependencies and scripts (dev, build, preview)
 │   ├── postcss.config.js       # PostCSS plugins for Tailwind CSS
@@ -80,6 +87,7 @@ Jurista/
 │       ├── components/         # Reusable UI component modules
 │       │   ├── about/          # About page components (AboutHero, Roadmap, TechStack, Team)
 │       │   ├── chat/           # Core chat workspace components
+│       │   │   ├── AccountControl.jsx # Account sign-in and sign-out
 │       │   │   ├── ChatArea.jsx        # Main chat scroll container & message stream
 │       │   │   ├── ChatInput.jsx       # Textarea, file upload button, force-search toggle
 │       │   │   ├── ChatSidebar.jsx     # Collapsible thread history sidebar
@@ -100,17 +108,20 @@ Jurista/
 │       │   └── ThemeContext.jsx# Dark/Light theme mode manager with localStorage sync
 │       │
 │       ├── hooks/              # Custom React Hooks
+│       │   ├── useAuth.js          # Supabase auth session state
 │       │   ├── useChat.js          # Direct consumer hook for ChatContext
 │       │   ├── useChatApp.js       # High-level chat orchestrator
+│       │   ├── useCloudThreads.js  # Owner-scoped thread and message access
 │       │   ├── useConnection.js    # Backend /health heartbeat and cold-start detector
 │       │   ├── useScrollReveal.js  # Framer motion viewport reveal triggers
 │       │   ├── useTheme.js         # Theme toggle consumer hook
-│       │   └── useThreads.js       # LocalStorage thread persistence manager
+│       │   └── useThreads.js       # Browser-local guest threads
 │       │
 │       ├── lib/                # Shared utilities & API clients
-│       │   ├── api.js          # Axios/Fetch client for backend endpoints
+│       │   ├── api.js          # Fetch client for Flask endpoints
 │       │   ├── constants.js    # Backend URL resolution (localhost vs deployed Render)
-│       │   └── utils.js        # Helper functions (class merging, text truncation)
+│       │   ├── supabase.js     # Supabase Auth and browser Data API client
+│       │   └── utils.js        # Helper functions (time formatting, text truncation)
 │       │
 │       └── pages/              # Routed view containers
 │           ├── AboutPage.jsx   # Project mission, problem statement, team
@@ -119,7 +130,7 @@ Jurista/
 │           ├── FeaturesPage.jsx# Interactive feature showcase slide deck
 │           └── HomePage.jsx    # Primary landing page
 │
-└── frontend-old/               # Archived initial prototype frontend (retained for reference)
+└── frontend-old/               # Optional local archive of the legacy frontend (ignored)
 ```
 
 ---

@@ -3,7 +3,8 @@
 **Document:** `docs/tasks.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status:** Phase 1–3 Complete (Production Baseline) | Phase 4 Active (v2.0 Roadmap)  
+**Status** Production baseline and Priority 1 complete. Priority 2 is next.
+
 **Primary References:** `docs/prd.md`, `docs/architecture.md`  
 
 ---
@@ -20,14 +21,14 @@
 
 - [x] **TASK-B01: Environment Configuration & Python Pinning**
   - Pin Python 3.11 via `backend/.python-version` and `backend/runtime.txt`.
-  - Build `config.py` with Pydantic validation for `GEMINI_API_KEY`, `PORT`, and `CORS_ORIGINS`.
+  - Load settings through `config.py` and `python-dotenv`. Require `GEMINI_API_KEY` and configure `PORT` and `ALLOWED_ORIGINS` for deployment.
 - [x] **TASK-B02: LangChain Google Gemini Integration**
   - Implement `GeminiChainManager` in `gemini_chain.py` wrapping `ChatGoogleGenerativeAI`.
   - Author the comprehensive Indian Legal Assistant system prompt template.
   - Implement per-session `ConversationBufferMemory`.
-- [x] **TASK-B03: In-Memory Document Ingestion Pipeline**
+- [x] **TASK-B03: Document Ingestion Pipeline**
   - Implement `document_loader.py` supporting `.pdf`, `.docx`, and `.txt`.
-  - Enforce in-memory parsing (zero disk persistence).
+  - Extract text for chat context and clean up the temporary upload file after parsing.
   - Truncate oversize documents safely to respect LLM context bounds.
 - [x] **TASK-B04: Real-Time Web Search Tool**
   - Integrate `duckduckgo-search` in `search_tool.py`.
@@ -39,7 +40,7 @@
 - [x] **TASK-B06: RESTful API Blueprints & Validation**
   - Implement `routes.py` with `chat_bp`, `search_bp`, and `upload_bp`.
   - Validate all requests via Pydantic (`ChatRequest`, `SearchRequest`, `MemoryRequest`).
-  - Add `/health` diagnostic endpoint with model availability ping.
+  - Add `/health` for Flask process availability.
 
 ---
 
@@ -52,12 +53,12 @@
   - Implement `ThemeContext` supporting Dark and Light themes with `localStorage` persistence.
   - Build custom Tailwind color tokens (`zinc-950` dark slate and parchment light mode).
 - [x] **TASK-F03: Split-Pane Chat Workspace**
-  - Build `ChatArea.jsx` with full auto-scroll and markdown message stream.
+  - Build `ChatArea.jsx` with auto-scroll, Markdown messages, and typing feedback.
   - Build `ChatSidebar.jsx` with thread search, new thread creation, and thread deletion.
   - Build `ChatInput.jsx` with expanding textarea, paperclip upload, and search toggle.
 - [x] **TASK-F04: Markdown Rendering & Citation UI**
   - Integrate `react-markdown` and `remark-gfm` in `MessageBubble.jsx`.
-  - Implement `SourceChips.jsx` to render verified web search citations.
+  - Implement `SourceChips.jsx` to display source links returned by the API.
   - Add one-click copy response with animated toast feedback.
 - [x] **TASK-F05: Quick Action Starter Templates**
   - Build `QuickActions.jsx` and `WelcomeScreen.jsx` with pre-built prompt cards (IPC vs BNS, Bail rights, Contract review).
@@ -86,14 +87,16 @@
 
 ## 5. Phase 4: The 4 Prioritized Evolutionary Enhancements (v2.0 Roadmap)
 
-Detailed implementation blueprints are fully documented in dedicated specification files:
-- **Priority 1 Specification:** [`docs/priority_1_semantic_caching_and_storage.md`](file:///D:/College/Secondary/Projects/Jurista/docs/priority_1_semantic_caching_and_storage.md)
-- **Priority 2 Specification:** [`docs/priority_2_judicial_multi_perspective_reasoning.md`](file:///D:/College/Secondary/Projects/Jurista/docs/priority_2_judicial_multi_perspective_reasoning.md)
-- **Priority 3 Specification:** [`docs/priority_3_court_jurisprudence_and_kanoon.md`](file:///D:/College/Secondary/Projects/Jurista/docs/priority_3_court_jurisprudence_and_kanoon.md)
-- **Priority 4 Specification:** [`docs/priority_4_legal_knowledge_graph_rag.md`](file:///D:/College/Secondary/Projects/Jurista/docs/priority_4_legal_knowledge_graph_rag.md)
+The release record and implementation plans are linked below.
+
+- [Priority 1 release and verification](priority_1_semantic_caching_and_storage.md)
+- [Priority 2 implementation plan](priority_2_judicial_multi_perspective_reasoning.md)
+- [Priority 3 precedent retrieval specification](priority_3_court_jurisprudence_and_kanoon.md)
+- [Priority 4 legal knowledge graph specification](priority_4_legal_knowledge_graph_rag.md)
 
 ### Priority 1: Semantic Caching & Persistent Chat Memory
-*Full guide: [`docs/priority_1_semantic_caching_and_storage.md`](file:///D:/College/Secondary/Projects/Jurista/docs/priority_1_semantic_caching_and_storage.md)*
+Live and user-verified in the [Priority 1 release](priority_1_semantic_caching_and_storage.md).
+
 - [x] **TASK-P1.1: Supabase Free-Tier Provisioning**
   - Apply the reviewed FAQ schema with `pgvector` and the account-owned chat tables.
 - [x] **TASK-P1.2: Embedding Integration**
@@ -106,15 +109,16 @@ Detailed implementation blueprints are fully documented in dedicated specificati
   - Restore chat history on a second session, cascade thread deletion, and verify isolation with another account.
 
 ### Priority 2: Single-Pass Multi-Perspective Judicial Reasoning
-- [ ] **TASK-P2.1: Judicial Bench Prompt Formulation**
-  - Update `gemini_chain.py` prompt template to structure responses through 3 distinct lenses:
-    1. *Prosecution/State Stance:* Strongest statutory violations.
-    2. *Defense Rebuttal:* Exceptions, mitigating circumstances, procedural violations.
-    3. *Judicial Synthesis:* Balanced conclusion with remedies and Bare Act citations.
-- [ ] **TASK-P2.2: Rate-Limit Friendly Testing**
-  - Verify that the multi-perspective response executes within 1 single API call without increasing token latency significantly.
+
+- [ ] **TASK-P2.1: Define the baseline and eligibility**
+  - Capture synthetic fixtures and baseline timings for simple questions, disputed scenarios, documents, search, and saved follow-ups.
+- [ ] **TASK-P2.2: Build the single-pass answer path**
+  - Cover the relevant positions and a balanced synthesis in one final generation. Preserve FAQ hits and the existing Markdown, citation, and history contracts.
+- [ ] **TASK-P2.3: Validate and stage the rollout**
+  - Check answer quality, isolated generation call counts, whole-route call counts, warm latency, and guest and account regressions before production rollout.
 
 ### Priority 3: Court Jurisprudence & Indian Kanoon Grounding
+
 - [ ] **TASK-P3.1: Landmark 500 Precedent Vector Store**
   - Compile structured summaries of the top 500 landmark Supreme Court rulings (Constitution, Criminal, Civil).
   - Batch-embed and store them in Supabase `pgvector` (`landmark_precedents` table).
@@ -123,6 +127,7 @@ Detailed implementation blueprints are fully documented in dedicated specificati
   - Extract and structure official case citations (e.g., *AIR 2024 SC 112*).
 
 ### Priority 4: Relational Legal Knowledge Graph (GraphRAG)
+
 - [ ] **TASK-P4.1: Statutory Entity & Relationship Modeling**
   - Define relational mappings: `Section` $\rightarrow$ `Exceptions` $\rightarrow$ `Bail Provisions` $\rightarrow$ `Landmark Precedents`.
   - Store entity-relationship tuples in Supabase or an in-memory NetworkX graph structure.

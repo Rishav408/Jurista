@@ -57,18 +57,18 @@ The project originally began under the working title **NyayaAI** (as evidenced b
 | Architectural Area | Locked Decision | Rationale |
 |---|---|---|
 | **Infrastructure Budget** | **100% Free Tiers Only** | Designed for accessibility, student projects, and zero-overhead maintenance (Firebase Hosting + Render Free Web Service + Gemini Free API). |
-| **Primary Intelligence** | **Google Gemini 2.5 Flash** | High context window (up to 1M tokens), high generation speed, zero-cost API tier with 15 RPM / 1M TPM. |
+| **Primary Intelligence** | **Google Gemini 2.5 Flash** | Selected for legal chat, document context, and operation within the project's free-tier budget. |
 | **Orchestration Layer** | **LangChain (Python)** | Standardized prompt templates, memory abstractions, and modular tool chains. |
 | **Search Engine** | **DuckDuckGo Search (targeted synthesis)** | Privacy-respecting, zero-cost, requires no paid API keys (like SerpAPI or Google Custom Search). |
-| **Document Ingestion** | **In-memory stream parsing** (PyPDF2, python-docx, BeautifulSoup) | Eliminates server-side disk storage vulnerability on ephemeral cloud containers. |
+| **Document Ingestion** | **Temporary text extraction** (PyPDF2, python-docx) | The deployed upload flow extracts text for the active chat. It is designed around temporary processing. |
 | **Tone & Ethics** | **Mandatory Legal Disclaimer** | Every response strictly reinforces educational intent and disclaims official attorney-client privilege. |
 
 ---
 
-## 5. Future Evolutionary Pillars (The New Roadmap)
+## 5. Evolutionary pillars
 
-Building upon the completed baseline, Jurista's next architectural phase introduces four high-impact backend capabilities:
-1. **Semantic Caching & Persistent Chat Memory:** Supabase (`pgvector`) to cache frequent statutory queries and retain user history across device sessions.
-2. **Single-Pass Multi-Perspective Judicial Reasoning:** Prompt orchestration modeling prosecution, defense, and bench consensus in a single call.
+These four priorities describe the move beyond the original prototype. See the [task board](tasks.md) for current status and scope.
+1. **Deployed · Reviewed FAQ caching and persistent chat history.** Supabase `pgvector` matches scoped public FAQs, and Supabase Auth supports owner-scoped history across device sessions. [Release record](priority_1_semantic_caching_and_storage.md)
+2. **Next · Single-pass multi-perspective legal reasoning.** Surface relevant competing positions and a balanced synthesis in one final generation for eligible questions. [Implementation plan](priority_2_judicial_multi_perspective_reasoning.md)
 3. **Court Jurisprudence & Indian Kanoon Grounding:** Direct vector grounding on the top 500 landmark Supreme Court rulings combined with scoped Kanoon search.
 4. **Legal Knowledge Graph (GraphRAG):** Relational entity network mapping sections to exceptions, precedents, and procedural remedies.

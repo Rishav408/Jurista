@@ -3,7 +3,8 @@
 **Document:** `docs/prd.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status:** Completed Baseline (v1.0) + Active Feature Specifications (v2.0)  
+**Status** Baseline and Priority 1 deployed. Priority 2 planned.
+
 **Primary References:** `docs/original_idea_of_project.md`, `README.md`  
 
 ---
@@ -63,7 +64,7 @@ The platform allows users to:
 
 ### FR-2: Document Context Ingestion (RAG Baseline)
 - **FR-2.1:** Users can upload `.pdf`, `.docx`, and `.txt` files up to **10 MB**.
-- **FR-2.2:** The backend must extract text in-memory via PyPDF2 / python-docx without writing permanent files to disk.
+- **FR-2.2:** The backend extracts text for chat context and cleans up temporary upload files. Raw extracted context remains outside persistent chat storage.
 - **FR-2.3:** Subsequent chat queries in the session must ground responses primarily in the uploaded document text.
 - **FR-2.4:** The UI must display an attached document pill with a remove button and text truncation warning if the document exceeds processing limits.
 
@@ -75,9 +76,10 @@ The platform allows users to:
 
 ### FR-4: Thread Management & Session UX
 - **FR-4.1:** Users can create multiple parallel chat threads.
-- **FR-4.2:** Threads must support client-side persistence (stored across browser refreshes).
+- **FR-4.2:** Guest threads persist in the current browser across refreshes. Signed-in threads restore on another device using the same account.
 - **FR-4.3:** Users can rename, switch between, and delete chat threads.
 - **FR-4.4:** The UI shall display a responsive sidebar (collapsible on desktop, off-canvas drawer on mobile devices).
+- **FR-4.5:** Access to signed-in history is scoped to the owner. Deletion removes the thread and its messages, and signing in keeps guest history separate.
 
 ### FR-5: Legal Action Chips & Quick Prompts
 - **FR-5.1:** Empty chat sessions shall present curated starter cards:
@@ -91,18 +93,22 @@ The platform allows users to:
 - **FR-6.1:** System shall provide full **Dark / Light theme** toggling.
 - **FR-6.2:** Theme selection must persist across sessions via `localStorage`.
 
+### FR-7: Reviewed FAQ answers
+
+Eligible first-turn public FAQ questions can reuse a reviewed answer and source citation. Scope, expiry, and model version checks apply before reuse. Other turns follow the normal chat path.
+
 ---
 
 ## 4. Non-Functional Requirements
 
 | Metric | Target Specification | Current Status |
 |---|---|---|
-| **Cost Budget** | ₹0 / $0 (100% Free-Tier Architecture) | **Compliant** (Firebase + Render Free + Gemini Free) |
-| **Response Latency** | $\le 5$s for standard chat; $\le 8$s for search-synthesized chat | **Compliant** (Subject to Render cold-start) |
-| **File Upload Limit** | Up to 10 MB per file | **Compliant** |
-| **Mobile Responsiveness** | Breakpoints at 640px, 768px, 1024px, 1280px | **Compliant** (Tailwind CSS) |
-| **Security & Privacy** | No client documents stored on server disk; in-memory stream only | **Compliant** |
-| **Browser Compatibility** | Chrome, Firefox, Safari, Edge (Evergreen browsers) | **Compliant** |
+| **Cost budget** | Operate within the selected free plans | Firebase, Render, Gemini, and Supabase are used for the deployed baseline. |
+| **Latency** | Measure warm standard, search, and cache paths separately | Priority 1 validated the cache path. Cold starts and provider latency vary. |
+| **File upload** | Up to 10 MB per file in the workspace | The browser enforces the workspace limit. |
+| **Responsive layout** | Support mobile and desktop workspace navigation | React and Tailwind implement the layout and sidebar. |
+| **Privacy** | Account-scoped history and temporary document processing | Supabase policies protect saved chats. The upload route uses temporary files during extraction. |
+| **Browser support** | Current evergreen browsers | Validate representative browser paths during releases. |
 
 ---
 
@@ -160,11 +166,15 @@ Accepts `multipart/form-data` with `file`.
   }
   ```
 
+### POST `/api/chat/saved`
+
+Requires a Supabase bearer token and an owned `thread_id`. The body includes a retry-stable `turn_id`, `query`, and optional chat mode and document context. The response contains the saved assistant message and metadata. See the [backend API reference](../backend/README.md#api-reference) for the full route contract.
+
 ---
 
 ## 6. Next-Generation Roadmap (v2.0)
 
-1. **Persistent Cloud Storage & Semantic Caching:** Supabase PostgreSQL + `pgvector` for cross-device thread synchronization and zero-cost query deduplication.
-2. **Single-Pass Multi-Perspective Bench Prompting:** Simultaneous prosecution, defense, and bench synthesis in 1 LLM call.
+1. **Deployed** · [Reviewed FAQ caching and owner-scoped chat history](priority_1_semantic_caching_and_storage.md).
+2. **Next** · [Single-pass multi-perspective reasoning](priority_2_judicial_multi_perspective_reasoning.md) for suitable legal questions, with existing sources and persistence preserved.
 3. **Indian Kanoon & Landmark Case Law Retrieval:** Top 500 landmark SC cases embedded in vector store + scoped Kanoon search.
 4. **Legal Knowledge Graph (GraphRAG):** Entity-relationship linking between statutes, exceptions, and bail rules.

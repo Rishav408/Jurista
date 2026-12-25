@@ -3,7 +3,8 @@
 **Document:** `docs/features.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status:** Completed Baseline + Roadmap Specification  
+**Status** Production baseline and Priority 1 live. Priority 2 planned.
+
 **Primary References:** `docs/prd.md`, `frontend/src/components/chat/`, `backend/routes.py`  
 
 ---
@@ -15,16 +16,17 @@
 | **FEAT-01** | Multi-Turn Legal Chat | Full-stack | **Production** | `ChatArea.jsx`, `gemini_chain.py` |
 | **FEAT-02** | Intelligent Search Router | Backend | **Production** | `intelligent_search.py`, `search_tool.py` |
 | **FEAT-03** | Force-Search Toggle | Full-stack | **Production** | `ChatInput.jsx`, `/api/chat/force-search` |
-| **FEAT-04** | In-Memory Document Upload | Full-stack | **Production** | `document_loader.py`, `/api/chat/upload` |
-| **FEAT-05** | Thread Management | Frontend | **Production** | `useThreads.js`, `ChatSidebar.jsx` |
+| **FEAT-04** | Document Upload and Extraction | Full-stack | **Production** | `document_loader.py`, `/api/chat/upload` |
+| **FEAT-05** | Guest Thread Management | Frontend | **Production** | `useThreads.js`, `ChatSidebar.jsx` |
 | **FEAT-06** | Quick Action Templates | Frontend | **Production** | `QuickActions.jsx`, `WelcomeScreen.jsx` |
 | **FEAT-07** | Dual Theming (Dark/Light) | Frontend | **Production** | `ThemeContext.jsx`, `Navbar.jsx` |
 | **FEAT-08** | Real-Time Source Chips | Full-stack | **Production** | `SourceChips.jsx`, `search_tool.py` |
 | **FEAT-09** | Backend Health Heartbeat | Full-stack | **Production** | `useConnection.js`, `main.py (/health)` |
-| **FEAT-10** | Semantic Caching | Backend | *Planned (P1)* | `Supabase + pgvector` |
+| **FEAT-10** | Reviewed FAQ Cache | Backend | **Production (P1)** | `faq_cache.py`, Supabase `pgvector` |
 | **FEAT-11** | Judicial Multi-Perspective | Backend | *Planned (P2)* | `gemini_chain.py` |
 | **FEAT-12** | Indian Kanoon Precedents | Backend | *Planned (P3)* | `search_tool.py`, `pgvector` |
 | **FEAT-13** | Legal Knowledge Graph | Backend | *Planned (P4)* | Relational Graph traversal engine |
+| **FEAT-14** | Account Sign-in and Saved History | Full-stack | **Production (P1)** | Supabase Auth, `useCloudThreads.js`, `/api/chat/saved` |
 
 ---
 
@@ -35,22 +37,22 @@
 - **Dual Explanation Model:**
   1. *Executive Summary:* Direct, teacher-like explanation for non-lawyers.
   2. *Statutory Foundation:* Detailed citations to Bare Acts, relevant sections, ingredients of offenses, and exceptions for legal practitioners.
-- **Session Memory:** Retains multi-turn conversation context using LangChain `ConversationBufferMemory` keyed to a unique `session_id`.
+- **Session Memory:** Guest sessions use temporary LangChain context. Signed-in chats load recent messages from the owner's saved thread.
 
 ### FEAT-02: Intelligent Search Routing
 - **Core Function:** Dynamically determines whether a legal query requires live web search or can be answered reliably from Gemini's training knowledge.
-- **Decision Criteria:** Queries involving recent judgments (2024–2026), ongoing litigation, newly notified rules, or time-sensitive legal developments automatically route to web search.
+- **Decision Criteria:** The routing prompt considers recent judgments, ongoing litigation, and time-sensitive developments.
 - **Synthesis:** Scrapes top DuckDuckGo search results, strips irrelevant HTML, passes the search snippets into Gemini's synthesis chain, and produces an integrated response with citations.
 
 ### FEAT-03: Force-Search Manual Override
 - **Core Function:** Gives the user total control over search behavior.
 - **UI Trigger:** A prominent search toggle icon inside `ChatInput.jsx`.
-- **Backend Flow:** Bypasses the decision gate and routes directly to `/api/chat/force-search`, guaranteeing that real-time web results are fetched and synthesized.
+- **Backend Flow:** Bypasses the search decision gate. Guest chat uses `/api/chat/force-search` and saved chat uses `force_search` mode. The assistant can fall back if search fails.
 
-### FEAT-04: In-Memory Document Analysis (RAG Baseline)
-- **Supported Formats:** `.pdf`, `.docx`, and `.txt` files up to **10 MB**.
-- **Security & Privacy:** Documents are streamed into memory, parsed with `PyPDF2` / `python-docx`, and returned as sanitized text to the frontend. No customer document is saved to disk or permanent storage.
-- **Context Injection:** When a document is attached, subsequent queries pass the document text as context to `/api/chat`, allowing users to ask:
+### FEAT-04: Document Analysis
+- **Supported Formats:** The workspace accepts `.pdf`, `.docx`, and `.txt` files up to **10 MB**.
+- **Processing:** The API uses a temporary file for extraction and attempts cleanup afterward. It returns extracted text to the workspace.
+- **Context Injection:** While a document is attached, the composer sends extracted text to guest or saved document chat as context. Examples include:
   - *"Summarize the liability obligations in clause 14."*
   - *"Does this FIR establish the ingredients of Section 420 IPC?"*
   - *"Are there any unilateral termination clauses in this agreement?"*
@@ -61,7 +63,7 @@
   - Automatically title threads based on the user's opening prompt.
   - Rename threads inline.
   - Delete threads with instant state cleanup.
-- **Persistence:** Saved in `localStorage` under `jurista_chat_threads`, ensuring that refreshing or closing the browser preserves the user's entire legal research history.
+- **Persistence:** Guest threads are saved in browser storage under `jurista_threads`. They return in the same browser after a refresh or signing out of an account.
 
 ### FEAT-06: Legal Action Chips & Quick Prompts
 Curated pre-built prompt templates designed for high-frequency legal workflows:
@@ -82,3 +84,11 @@ Curated pre-built prompt templates designed for high-frequency legal workflows:
 ### FEAT-09: Connection Heartbeat & Render Wake-Up Handling
 - Render free tier spins down idle instances. Jurista’s `useConnection.js` hook monitors `/health`.
 - The UI reflects connection state dynamically: displays a subtle wake-up banner while the server container boots, preventing silent request drops.
+
+### FEAT-10: Reviewed FAQ Cache
+
+Eligible standalone first-turn questions about Articles 14 and 21 can reuse curated answers with official sources. Exact matches use the catalog directly. Paraphrases use Gemini Embedding 2 and Supabase `pgvector`. [Scope and release checks](priority_1_semantic_caching_and_storage.md)
+
+### FEAT-14: Account Sign-in and Saved History
+
+Existing or provisioned accounts can sign in, restore chats and citations across devices, and rename or delete owned threads. The account workspace is separate from browser-local guest history. Database policies enforce ownership. [Memory and isolation](memory.md)

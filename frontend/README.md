@@ -1,79 +1,45 @@
-# Jurista Frontend (React + Vite)
+# Jurista frontend
 
-The official Jurista frontend: a React 18 + Vite SPA replacing the legacy static
-HTML site (preserved in `frontend-old/`).
-
-## Pages
-
-| Route | Page | Notes |
-|---|---|---|
-| `/` | Homepage | Hero + animated live demo, stats, how-it-works, feature cards, testimonials, CTA |
-| `/features` | Feature deck | Full-screen scroll-snap slides with dot navigation + keyboard arrows |
-| `/about` | About | Editorial layout: problem → solution → tech → roadmap → team |
-| `/contact` | Contact | Validated form (UI only, not yet wired to a backend) + FAQ |
-| `/chat` | Legal workspace | Harvey-AI-style chat: threads, quick actions, doc attach, web-search toggle |
-
-The chat page renders full-screen without the shared navbar/footer, by design.
+React and Vite workspace for the [Jurista application](../README.md). Firebase Hosting serves the marketing pages and the chat experience.
 
 ## Development
 
-```bash
-cd frontend
-npm install
-npm run dev        # http://localhost:3000, proxies /api + /health to localhost:5000
+Use Node.js 22 or newer. From `frontend/`:
+
+```sh
+npm ci
+npm run dev
 ```
 
-Point the dev proxy at a remote backend if needed:
+Open `http://localhost:3000/chat`. The current frontend resolves `localhost` and `127.0.0.1` to the Flask service at `http://localhost:5000`. Start that service using the [backend runbook](../backend/README.md#local-setup). Deployed builds use the Render URL configured in [`src/lib/constants.js`](src/lib/constants.js).
 
-```bash
-# PowerShell
-$env:JURISTA_BACKEND_URL = "https://nyayaai-backend-qwwx.onrender.com"; npm run dev
+## Account configuration
+
+Copy [`.env.example`](.env.example) to `.env.local` when working on sign-in or cross-device history.
+
+| Variable | Use |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Supabase project URL, matching the backend environment. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser-safe publishable or legacy anon key. |
+| `VITE_SUPABASE_ALLOW_SIGNUP` | Defaults to `false`. Enable only after configuring confirmation emails and allowed redirects. |
+
+Vite injects `VITE_*` values into the browser bundle at build time. Keep server credentials in the Flask environment. With account configuration omitted, the guest workspace is available.
+
+## Workspace behavior
+
+- `useThreads` manages guest threads in browser storage and migrates the legacy `nyaya_*` keys.
+- `useAuth` tracks the Supabase session. `useCloudThreads` loads account-owned threads and messages from Supabase. A user switch remounts the workspace, and signing out returns to the guest history.
+- `useChat` chooses the authenticated saved-chat API for account turns or the existing guest chat paths. The composer supports extracted document context and optional live search.
+- The UI renders response Markdown and citation links using `MessageBubble` and `SourceChips`. Reviewed FAQ hits use the same message layout.
+
+[API contracts](../backend/README.md#api-reference) · [Storage details](../docs/memory.md)
+
+## Build and deploy
+
+Run `npm run build` from `frontend/`. To preview the build locally, use `npm run preview`. After verifying the JS bundle has the intended account configuration, deploy from the repository root:
+
+```sh
+firebase deploy --only hosting --project jurista408
 ```
 
-## Build & deploy
-
-```bash
-npm run build      # outputs to frontend/dist
-npm run preview    # serve the production build locally
-```
-
-Firebase Hosting (see `../firebase.json`) serves `frontend/dist` and rewrites
-all paths to `index.html` for SPA routing — no changes needed on deploy.
-
-## Architecture
-
-```
-src/
-├── lib/          constants (API base, quick actions), api client, utils
-├── hooks/        useTheme, useThreads, useChat, useConnection, useChatApp, useScrollReveal
-├── contexts/     ThemeContext, ChatContext (single source of truth for chat state)
-├── components/
-│   ├── layout/   Navbar, Footer, PageLayout, ChatLayout
-│   ├── ui/       Button, Card/GlassCard, Badge, AnimatedCounter, ScrollReveal
-│   ├── home/     HeroSection, LiveDemo, StatsTicker, HowItWorks, FeatureCards, …
-│   ├── features/ SlideDeck, SlideNavigation, slide templates + demos
-│   ├── about/    hero / problem / solution / stack / roadmap / team
-│   ├── contact/  ContactForm (validation + success state), ContactInfo, FAQ
-│   └── chat/     sidebar, thread items, bubbles (markdown), input, welcome, …
-└── pages/        HomePage, FeaturesPage, AboutPage, ContactPage, ChatPage
-```
-
-### Backend contract (unchanged)
-
-- `GET /health` → connection probe (footer status dot)
-- `POST /api/chat/intelligent` — default assistant routing
-- `POST /api/chat/force-search` — the "Web Search" toggle
-- `POST /api/chat` — used when a document is attached (text passed as `context`)
-- `POST /api/chat/upload` — multipart file upload → `{ filename, text }`
-- `POST /api/chat/memory` — `action: "clear"` on thread delete
-
-Threads persist in `localStorage` (`jurista_threads` + `jurista_active_thread`),
-compatible with the legacy schema (pre-rebrand `nyaya_*` keys are migrated).
-
-## Decisions (as agreed)
-
-- React + Vite migration ✔
-- Framer Motion animations ✔
-- Chat: Harvey-style command center, no fake analytics ✔
-- Contact form: UI only for now (POST target intentionally stubbed) ✔
-- Content kept as-is; replace placeholder testimonials/links when ready ✔
+[`firebase.json`](../firebase.json) serves `frontend/dist` and rewrites application routes to `index.html`. Verify the public [chat route](https://jurista408.web.app/chat), a guest FAQ, and sign-in plus reload with a provisioned account after deploying. Use the [demo checklist](../docs/demonstration_flow.md) for cross-device and deletion checks.

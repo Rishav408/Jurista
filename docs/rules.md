@@ -33,14 +33,15 @@ Every REST endpoint must return responses conforming strictly to the standard en
 - Every endpoint receiving JSON must define and validate through a Pydantic `BaseModel`.
 - Malformed payloads must automatically trigger a 400 HTTP response with validation details.
 
-### RULE-B03: Zero Disk Persistence for User Uploads
-- Render free tier containers feature ephemeral filesystems. Any file written to disk will be wiped upon instance restart and can quickly exhaust memory limits.
-- **Rule:** User files (`.pdf`, `.docx`, `.txt`) must be parsed in-memory from the upload stream buffer (`request.files['file'].stream`) and promptly discarded.
+### RULE-B03: Temporary Upload Processing
+- Keep uploaded files and extracted attachment context outside persistent storage. The current route uses a temporary file and attempts cleanup after extraction.
+- For new parsers, prefer streaming or in-memory processing and make cleanup reliable even on failure.
 
 ### RULE-B04: Free-Tier Quota & Concurrency Safeguards
-- Gemini Free Tier limits: **15 RPM (Requests Per Minute)** and **1M TPM (Tokens Per Minute)**.
+- Check model quotas for the active Gemini project before load testing or rollout.
 - **Rule:** Never implement recursive or uncontrolled multi-agent loops that fire multiple consecutive LLM calls per user turn.
 - Complex analysis must be handled via single-pass structured prompts or deterministic pre-filtering.
+- For Priority 2, measure final answer generation separately from existing search routing and retrieval calls.
 
 ### RULE-B05: Logging Standards
 - Avoid raw `print()` statements in backend code.
@@ -48,6 +49,12 @@ Every REST endpoint must return responses conforming strictly to the standard en
   - `logger.info()`: API route hit, session creation, search triggered.
   - `logger.warning()`: Search failure with graceful fallback, truncated document context.
   - `logger.error()`: Uncaught exceptions, validation errors, external API timeouts.
+- Keep chat content, attachment context, credentials, and access tokens out of routine logs.
+
+### RULE-B06: Ownership and Saved Turns
+
+- Use the Supabase user token and row-level security to establish ownership before loading private chat context.
+- Write signed-in turns through the server with the verified owner, turn ID, and expected revision. Keep guest history separate from account history and keep reviewed FAQ records separate from private messages.
 
 ---
 
@@ -60,7 +67,7 @@ Every REST endpoint must return responses conforming strictly to the standard en
 ### RULE-F02: Dynamic URL Resolution
 - Never hardcode `http://localhost:5000` inside React components.
 - Always import and use `API_BASE_URL` from `frontend/src/lib/constants.js`.
-- This ensures seamless transitions between local development (Vite proxy) and production (Firebase to Render).
+- Keep the local and deployed API destinations centralized and verify browser-origin access after rollout.
 
 ### RULE-F03: Clean Link & Markdown Security
 - When rendering user-submitted text or web search links via `react-markdown`, always pass `rel="noopener noreferrer"` and `target="_blank"` to protect user privacy.
