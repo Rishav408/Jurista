@@ -5,7 +5,7 @@ Use the [live workspace](https://jurista408.web.app/chat) or a local build confi
 ## Demonstrate the workspace
 
 1. Open the chat workspace and try a straightforward statutory question or a starter card.
-2. Try a recent legal-development query with Web Search enabled. If search results are available, inspect the source chips and compare the answer with the original material.
+2. Turn on **Web Search** and ask where to read the Right to Information Act, 2005. Open the India Code chip and compare the answer with the official record.
 3. Attach a sample TXT, DOCX, or text-based PDF, ask about a clause, then remove the attachment. Show the document indicator and the switch back to normal chat.
 4. Use a guest chat to demonstrate that a browser refresh retains local history.
 
@@ -25,6 +25,12 @@ For a definitive cache check, inspect `cached: true` in the guest API response o
 
 [Release record and seed expiry](priority_1_semantic_caching_and_storage.md) · [API runbook](../backend/README.md#verification)
 
-## Discuss what comes next
+## Verify Priority 2
 
-Priority 2 will add a format for eligible legal scenarios that need competing positions and a balanced synthesis. The deployed demo covers the Priority 1 workflows above. Use the [Priority 2 acceptance checks](priority_2_judicial_multi_perspective_reasoning.md#release-checks) when that work is ready to evaluate.
+| Check | Action | Expected result |
+| --- | --- | --- |
+| Competing positions | With **Web Search** on, ask what a purchaser and supplier could each argue under the Indian Contract Act, 1872 after a missed delivery date when timing was ambiguous. | The answer explains both positions, identifies which facts matter, and links to the official Act. |
+| Usable citation | Open the source chip. | The matching India Code record opens. |
+| Saved citation | Run the same check while signed in, then open the thread in a second sign-in. | The answer and source chip restore together. |
+
+For the other questions tested on Render and the technical checks, see the [Priority 2 release record](priority_2_judicial_multi_perspective_reasoning.md#production-verification).

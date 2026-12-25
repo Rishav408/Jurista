@@ -3,7 +3,7 @@
 **Document:** `docs/features.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status** Production baseline and Priority 1 live. Priority 2 planned.
+**Status** Production baseline and Priorities 1 and 2 are live.
 
 **Primary References:** `docs/prd.md`, `frontend/src/components/chat/`, `backend/routes.py`  
 
@@ -23,7 +23,7 @@
 | **FEAT-08** | Real-Time Source Chips | Full-stack | **Production** | `SourceChips.jsx`, `search_tool.py` |
 | **FEAT-09** | Backend Health Heartbeat | Full-stack | **Production** | `useConnection.js`, `main.py (/health)` |
 | **FEAT-10** | Reviewed FAQ Cache | Backend | **Production (P1)** | `faq_cache.py`, Supabase `pgvector` |
-| **FEAT-11** | Judicial Multi-Perspective | Backend | *Planned (P2)* | `gemini_chain.py` |
+| **FEAT-11** | Single-Pass Multi-Perspective Reasoning | Backend | **Production (P2)** | `gemini_chain.py`, `intelligent_search.py` |
 | **FEAT-12** | Indian Kanoon Precedents | Backend | *Planned (P3)* | `search_tool.py`, `pgvector` |
 | **FEAT-13** | Legal Knowledge Graph | Backend | *Planned (P4)* | Relational Graph traversal engine |
 | **FEAT-14** | Account Sign-in and Saved History | Full-stack | **Production (P1)** | Supabase Auth, `useCloudThreads.js`, `/api/chat/saved` |
@@ -42,7 +42,7 @@
 ### FEAT-02: Intelligent Search Routing
 - **Core Function:** Dynamically determines whether a legal query requires live web search or can be answered reliably from Gemini's training knowledge.
 - **Decision Criteria:** The routing prompt considers recent judgments, ongoing litigation, and time-sensitive developments.
-- **Synthesis:** Scrapes top DuckDuckGo search results, strips irrelevant HTML, passes the search snippets into Gemini's synthesis chain, and produces an integrated response with citations.
+- **Retrieval and synthesis** Named central Acts use India Code. DuckDuckGo and Yahoo provide general web fallback. The final Gemini answer uses available excerpts and the workspace exposes their links as source chips.
 
 ### FEAT-03: Force-Search Manual Override
 - **Core Function:** Gives the user total control over search behavior.
@@ -88,6 +88,10 @@ Curated pre-built prompt templates designed for high-frequency legal workflows:
 ### FEAT-10: Reviewed FAQ Cache
 
 Eligible standalone first-turn questions about Articles 14 and 21 can reuse curated answers with official sources. Exact matches use the catalog directly. Paraphrases use Gemini Embedding 2 and Supabase `pgvector`. [Scope and release checks](priority_1_semantic_caching_and_storage.md)
+
+### FEAT-11 · Single-pass multi-perspective reasoning
+
+Eligible disputes receive a direct answer, the relevant positions, and a synthesis that describes how the facts could change the outcome. For search-backed questions, retrieval precedes the single final generation. Signed-in turns preserve the resulting source links. [Priority 2 release and coverage](priority_2_judicial_multi_perspective_reasoning.md)
 
 ### FEAT-14: Account Sign-in and Saved History
 

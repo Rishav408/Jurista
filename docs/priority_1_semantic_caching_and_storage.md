@@ -2,7 +2,7 @@
 
 **Status** Live and verified on Firebase, Render, and Supabase. The account-history release is [`b93eca5`](https://github.com/Rishav408/Jurista/commit/b93eca5927619e242f50036a00d666706a9e326d).
 
-[Architecture](architecture.md) · [History and ownership](memory.md) · [Operational setup](../backend/README.md#supabase-setup) · [Priority 2 handoff](priority_2_judicial_multi_perspective_reasoning.md)
+[Architecture](architecture.md) · [History and ownership](memory.md) · [Operational setup](../backend/README.md#supabase-setup) · [Priority 2 release](priority_2_judicial_multi_perspective_reasoning.md)
 
 ## Deployed scope
 
@@ -45,6 +45,6 @@ Use [`seed_faq_cache.py`](../backend/seed_faq_cache.py) for reviewed entries. Th
 
 Run `python -m unittest -v test_faq_cache test_saved_chat` from `backend/` for the repeatable regression checks. Use the [demo walkthrough](demonstration_flow.md) for a live verification with provisioned test accounts.
 
-## Handoff to Priority 2
+## Priority 2 compatibility
 
-Use the deployed cache and history behavior as regression coverage. Priority 2 will work on fresh generated answers that need multi-perspective analysis. Keep reviewed FAQ hits, source links, guest storage, saved turn handling, and authorization in their existing paths.
+Priority 2 adds multi-perspective analysis to eligible generated answers. Production verification confirmed that exact FAQ hits, saved source links, cross-session restore, account isolation, and deletion still work. [Priority 2 production checks](priority_2_judicial_multi_perspective_reasoning.md#production-verification)

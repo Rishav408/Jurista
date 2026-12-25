@@ -3,7 +3,7 @@
 **Document:** `docs/prd.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status** Baseline and Priority 1 deployed. Priority 2 planned.
+**Status** Baseline and Priorities 1 and 2 are deployed.
 
 **Primary References:** `docs/original_idea_of_project.md`, `README.md`  
 
@@ -70,7 +70,7 @@ The platform allows users to:
 
 ### FR-3: Intelligent Search & Force Search
 - **FR-3.1:** The backend shall host a decision-routing chain that analyzes queries for temporal sensitivity (e.g., "latest Supreme Court ruling 2025", "recent amendment", "current case status").
-- **FR-3.2:** If the query is time-sensitive, the system automatically triggers a web search via DuckDuckGo, synthesizes top results, and appends source citations.
+- **FR-3.2:** When the query needs live evidence, the system searches for relevant sources and exposes their links. It uses India Code for named central Acts and general web search as a fallback.
 - **FR-3.3:** The frontend shall provide a manual **"Force Search"** toggle allowing users to override automatic routing and mandate live search on any query.
 - **FR-3.4:** Retrieved web sources must be returned to the frontend as structured chips showing title, snippet, and URL.
 
@@ -175,6 +175,6 @@ Requires a Supabase bearer token and an owned `thread_id`. The body includes a r
 ## 6. Next-Generation Roadmap (v2.0)
 
 1. **Deployed** · [Reviewed FAQ caching and owner-scoped chat history](priority_1_semantic_caching_and_storage.md).
-2. **Next** · [Single-pass multi-perspective reasoning](priority_2_judicial_multi_perspective_reasoning.md) for suitable legal questions, with existing sources and persistence preserved.
+2. **Live** · [Single-pass multi-perspective reasoning](priority_2_judicial_multi_perspective_reasoning.md) for suitable legal questions, with official India Code citations and persistent source metadata.
 3. **Indian Kanoon & Landmark Case Law Retrieval:** Top 500 landmark SC cases embedded in vector store + scoped Kanoon search.
 4. **Legal Knowledge Graph (GraphRAG):** Entity-relationship linking between statutes, exceptions, and bail rules.

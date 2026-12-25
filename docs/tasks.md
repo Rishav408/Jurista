@@ -3,7 +3,7 @@
 **Document:** `docs/tasks.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status** Production baseline and Priority 1 complete. Priority 2 is in development.
+**Status** Priorities 1 and 2 are complete and verified in production. Priority 3 is the next planned milestone.
 
 **Primary References:** `docs/prd.md`, `docs/architecture.md`  
 
@@ -90,7 +90,7 @@
 The release record and implementation plans are linked below.
 
 - [Priority 1 release and verification](priority_1_semantic_caching_and_storage.md)
-- [Priority 2 implementation plan](priority_2_judicial_multi_perspective_reasoning.md)
+- [Priority 2 release and verification](priority_2_judicial_multi_perspective_reasoning.md)
 - [Priority 3 precedent retrieval specification](priority_3_court_jurisprudence_and_kanoon.md)
 - [Priority 4 legal knowledge graph specification](priority_4_legal_knowledge_graph_rag.md)
 
@@ -110,12 +110,15 @@ Live and user-verified in the [Priority 1 release](priority_1_semantic_caching_a
 
 ### Priority 2: Single-Pass Multi-Perspective Judicial Reasoning
 
+Live on Render with the reasoning flag enabled. See the [release record](priority_2_judicial_multi_perspective_reasoning.md#production-verification).
+
 - [x] **TASK-P2.1: Define the baseline and eligibility**
   - Record synthetic fixtures, expected answer behavior, and route call counts for simple questions, disputed scenarios, documents, search, and saved follow-ups.
 - [x] **TASK-P2.2: Build the single-pass answer path**
   - Implement and test the opt-in path locally. Preserve FAQ hits and the existing Markdown, citation, and history contracts.
-- [ ] **TASK-P2.3: Validate and stage the rollout**
-  - Review actual answer quality, live search coverage, and warm latency in staging. Keep production on the baseline until those checks pass.
+- [x] **TASK-P2.3: Verify and release on Render**
+  - Review real Gemini answers in flag-enabled staging, including contractual and criminal scenarios.
+  - Verify four official India Code links on Render before and after enabling the flag. Recheck FAQ cache hits and saved citation restoration, isolation, and deletion.
 
 ### Priority 3: Court Jurisprudence & Indian Kanoon Grounding
 

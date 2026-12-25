@@ -1,6 +1,6 @@
 # Jurista architecture
 
-[Public README](../README.md) · [Memory and access control](memory.md) · [Priority 1 release](priority_1_semantic_caching_and_storage.md) · [Priority 2 plan](priority_2_judicial_multi_perspective_reasoning.md)
+[Public README](../README.md) · [Memory and access control](memory.md) · [Priority 1 release](priority_1_semantic_caching_and_storage.md) · [Priority 2 release](priority_2_judicial_multi_perspective_reasoning.md)
 
 ## Deployed system
 
@@ -12,7 +12,7 @@ flowchart LR
     Flask <-->|Owner-scoped context and server-only turn writes| Auth
     Flask <-->|Reviewed FAQ lookup| Vector["Supabase pgvector"]
     Flask -->|Answer generation or eligible paraphrase embedding| Gemini["Gemini"]
-    Flask -->|Live search where applicable| Search["DuckDuckGo"]
+    Flask -->|Live search where applicable| Search["India Code · DuckDuckGo · Yahoo"]
     Browser -->|Guest history| Guest["Browser storage"]
 ```
 
@@ -38,6 +38,7 @@ The Flask guest routes return a response in `data.response`. The saved-chat rout
 | [`routes.py`](../backend/routes.py) and [`saved_chat.py`](../backend/saved_chat.py) | Validate guest and signed-in chat requests, preserve route behavior, and return the applicable response envelope. |
 | [`gemini_chain.py`](../backend/gemini_chain.py) | Gemini prompt and conversation chain. Guests use temporary per-session context. Signed-in turns use a request-scoped chain initialized from saved history. |
 | [`intelligent_search.py`](../backend/intelligent_search.py) and [`search_tool.py`](../backend/search_tool.py) | Search decision, retrieval, and synthesis. |
+| [`india_code.py`](../backend/india_code.py) | Public catalog lookup for named central Acts and their official links. |
 | [`faq_cache.py`](../backend/faq_cache.py) | Eligibility gate, Gemini Embedding 2 requests, and the Supabase FAQ lookup. |
 | [Database migrations](../backend/migrations) | Catalog, account history, row-level policies, and RPCs. |
 
@@ -53,4 +54,4 @@ The Vite frontend currently calls `http://localhost:5000` on loopback and the co
 
 ## Priority 2 integration
 
-The next milestone adds a structured answer path to eligible generated responses. The cache, authorization, stored conversation context, and API response envelopes are part of the regression baseline. Search-fed responses can use retrieved evidence in the final reasoning pass. [See the staged plan](priority_2_judicial_multi_perspective_reasoning.md#implementation-order).
+The single-pass path is live on Render. When search is requested, the API retrieves evidence first and feeds it to one final Gemini generation. Automatic mode can make a separate search decision. Eligible FAQ hits skip generation, and saved turns retain their citations in message metadata. [Implementation and verification](priority_2_judicial_multi_perspective_reasoning.md)

@@ -60,13 +60,13 @@ Flask uses the user's Supabase token to load owner-scoped history. Only the back
 ## Verification
 
 ```sh
-python -m unittest -v test_reasoning test_faq_cache test_saved_chat
+python -m unittest -v test_search_sources test_reasoning test_faq_cache test_saved_chat
 python test_backend.py
 ```
 
 The unit tests exercise reasoning call counts, source handling, cache routing, authorization, saved turns, and retries. The smoke script requires a running backend and configured providers. For a release check, use [the Priority 1 walkthrough](../docs/demonstration_flow.md) to verify an exact hit, semantic hit, bypass, two independent sign-ins for one account, isolation from another account, deletion, and guest history.
 
-Set `ENABLE_MULTI_PERSPECTIVE_REASONING=true` locally or in staging to try the Priority 2 path. The flag defaults to `false`. The [reasoning plan](../docs/priority_2_judicial_multi_perspective_reasoning.md) links the synthetic questions, expected answers, and rollout checks.
+Priority 2 is enabled on the production Render service with `ENABLE_MULTI_PERSPECTIVE_REASONING=true`. The flag defaults to `false` for an unconfigured service. Set it to `true` to reproduce the production path locally or in staging. [Release record and sample questions](../docs/priority_2_judicial_multi_perspective_reasoning.md)
 
 Live search looks up named central Acts in the [India Code catalog](https://indiacode.gov.in/). The catalog lookup needs no API key and searches title candidates extracted from the search query. When the catalog has no matching Act, search uses DuckDuckGo through DDGS with Yahoo as a fallback. If retrieval returns no usable excerpts with links, chat continues without claiming live grounding.
 
@@ -74,4 +74,4 @@ Live search looks up named central Acts in the [India Code catalog](https://indi
 
 Render builds from `backend/` with `pip install -r requirements.txt` and starts the Flask factory through [`render.yaml`](render.yaml) or [`Procfile`](Procfile). Set the Gemini key and a deployment secret in the service environment. If setting `ALLOWED_ORIGINS`, include the actual Firebase origin, `https://jurista408.web.app` for the current deployment. Apply the database migrations and configure the backend before releasing a frontend build that enables account history.
 
-The free Render service may need to wake up before its health probe or first chat request completes. Check `/health` first, then a functional example with the cache or signed-in API. See [architecture](../docs/architecture.md#deployment) for links to the live services.
+The free Render service may need to wake up before its health probe or first chat request completes. Check `/health`, then verify a forced-search answer with an openable India Code link, an exact FAQ cache hit, and restoration of a cited saved turn. [Deployment links](../docs/architecture.md#deployment) · [Release checklist](../docs/demonstration_flow.md)

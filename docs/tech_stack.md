@@ -10,7 +10,7 @@
 | Markdown | `react-markdown` and `remark-gfm` | Render answers and source links in the chat. |
 | API | Python 3.11, Flask, Pydantic, Flask-CORS, Gunicorn | Request validation, document extraction, and the chat and search APIs. |
 | Generation | Gemini 2.5 Flash in the deployed environment, LangChain 0.1.x integration | Legal answer generation, prompt routing, search synthesis, and conversation context. |
-| Search | DuckDuckGo | Optional live retrieval for chat and direct search requests. |
+| Search | India Code public catalog, DDGS for DuckDuckGo and Yahoo | Official records for named central Acts and general web fallback for chat and direct search. |
 | Document parsing | PyPDF2, python-docx, text parsing | Extract text from supported uploads before sending context to chat. |
 | Auth and history | Supabase Auth, PostgreSQL, row-level security | Browser sign-in, owned cloud threads and messages, and scoped database access. |
 | Reviewed FAQ matching | Gemini Embedding 2 REST API, 768-dimensional `pgvector` cosine comparison | Same-topic paraphrase matching for the curated FAQ catalog. Exact matches skip embedding. |
@@ -20,6 +20,6 @@ The [backend requirements](../backend/requirements.txt) and [frontend package ma
 
 ## Planned work
 
-Priority 2 uses the existing Gemini and LangChain stack for the reasoning format. Plan one final generation for an eligible response and measure calls made by the whole route. A precedent index and a graph engine remain future design choices for Priorities 3 and 4.
+The deployed Priority 2 path uses Gemini and LangChain for one final generation per eligible response. Automatic search classification and retrieval are counted separately. A precedent index and a graph engine remain future design choices for Priorities 3 and 4.
 
-[Priority 2 plan](priority_2_judicial_multi_perspective_reasoning.md) · [Roadmap](tasks.md)
+[Priority 2 release](priority_2_judicial_multi_perspective_reasoning.md) · [Roadmap](tasks.md)

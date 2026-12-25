@@ -69,6 +69,6 @@ The project originally began under the working title **NyayaAI** (as evidenced b
 
 These four priorities describe the move beyond the original prototype. See the [task board](tasks.md) for current status and scope.
 1. **Deployed · Reviewed FAQ caching and persistent chat history.** Supabase `pgvector` matches scoped public FAQs, and Supabase Auth supports owner-scoped history across device sessions. [Release record](priority_1_semantic_caching_and_storage.md)
-2. **Next · Single-pass multi-perspective legal reasoning.** Surface relevant competing positions and a balanced synthesis in one final generation for eligible questions. [Implementation plan](priority_2_judicial_multi_perspective_reasoning.md)
+2. **Live · Single-pass multi-perspective legal reasoning.** Surface relevant competing positions and a balanced synthesis in one final generation for eligible questions. [Release record](priority_2_judicial_multi_perspective_reasoning.md)
 3. **Court Jurisprudence & Indian Kanoon Grounding:** Direct vector grounding on the top 500 landmark Supreme Court rulings combined with scoped Kanoon search.
 4. **Legal Knowledge Graph (GraphRAG):** Relational entity network mapping sections to exceptions, precedents, and procedural remedies.
