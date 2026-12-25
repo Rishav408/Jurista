@@ -32,8 +32,13 @@ class APIClient {
   }
 
   /** POST /api/chat/intelligent — auto-decides whether to search the web. */
-  async intelligentChat(query, sessionId = null, context = null) {
-    return this.makeRequest('/chat/intelligent', { query, session_id: sessionId, context });
+  async intelligentChat(query, sessionId = null, context = null, allowFaqCache = false) {
+    return this.makeRequest('/chat/intelligent', {
+      query,
+      session_id: sessionId,
+      context,
+      ...(allowFaqCache ? { allow_faq_cache: true } : {}),
+    });
   }
 
   /** POST /api/chat/force-search — always performs a live web search. */

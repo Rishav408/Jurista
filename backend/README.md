@@ -319,3 +319,15 @@ For issues and questions:
 - [LangChain Documentation](https://python.langchain.com/)
 - [Flask Documentation](https://flask.palletsprojects.com/)
 - [DuckDuckGo Search API](https://pypi.org/project/duckduckgo-search/)
+## Reviewed FAQ cache on Render
+
+The Flask API can serve reviewed public FAQs from Supabase. It starts with the cache disabled, with no new Python dependencies. Cache lookup is limited to standalone first-turn questions about Articles 14 and 21 of the Constitution of India. The React workspace opts in on its first normal message in a thread. Document chat, forced search, follow-ups, and questions outside the allowed scope use the normal chat pipeline.
+
+1. Confirm the backend starts from `backend/requirements.txt` and the Render `/health` endpoint returns HTTP 200.
+2. Apply [the FAQ migration](migrations/001_faq_cache.sql) in the Supabase SQL editor. It creates a separate cache table and read function with access restricted to the server role.
+3. With the backend environment loaded locally, set `SUPABASE_URL`, `SUPABASE_KEY` (server secret or legacy `service_role`), and `GEMINI_API_KEY`. From `backend/`, run `python seed_faq_cache.py --expires-on YYYY-MM-DD` with a future review date. The seeder embeds the two curated questions and upserts their reviewed answers and official citations. Review and reseed before expiry.
+4. Add `SUPABASE_URL`, `SUPABASE_KEY`, and `ENABLE_FAQ_CACHE=true` to the Render service environment. Leave `FAQ_CACHE_MIN_SIMILARITY` empty initially. Put credentials in the backend environment only.
+5. On a warm service, send `What is Article 21?` as the first message in a fresh chat and verify that the answer has a source and the API response has `cached: true`. For direct API tests, send a fresh `session_id`, `allow_faq_cache: true`, and the question to `POST /api/chat/intelligent`. Compare with `What is Article 21A?`, a second turn, and forced search.
+6. Calibrate with public paraphrases on the deployed service, then set `FAQ_CACHE_MIN_SIMILARITY` between 0 and 1 to enable semantic matching. Test `What does Article 21 protect?` and near-misses involving a different article, a different jurisdiction, or negation. Measure warm hit and miss times separately from Render cold starts. To turn the whole cache off, set `ENABLE_FAQ_CACHE=false`.
+
+Run `python -m unittest -v test_faq_cache` from `backend/` for the offline regressions. Cache provider errors fall through to normal chat. User questions and generated answers are never inserted into the shared cache. Cloud chat history is a separate feature.

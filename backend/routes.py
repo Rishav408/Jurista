@@ -15,6 +15,8 @@ from gemini_chain import gemini_chain
 from search_tool import search_tool
 from intelligent_search import intelligent_search
 from document_loader import document_loader
+from config import Config
+from faq_cache import lookup_faq
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +26,7 @@ class ChatRequest(BaseModel):
     query: str
     session_id: Optional[str] = None
     context: Optional[str] = None
+    allow_faq_cache: bool = False
 
 class SearchRequest(BaseModel):
     """Search request model."""
@@ -47,6 +50,36 @@ chat_bp = Blueprint('chat', __name__)
 search_bp = Blueprint('search', __name__)
 upload_bp = Blueprint('upload', __name__)
 
+
+def cached_faq_response(chat_request: ChatRequest):
+    session_id = chat_request.session_id
+    if (
+        not Config.ENABLE_FAQ_CACHE
+        or not chat_request.allow_faq_cache
+        or not session_id
+        or chat_request.context is not None
+    ):
+        return None
+
+    if gemini_chain.get_conversation_history(session_id)["message_count"]:
+        return None
+    cached = lookup_faq(chat_request.query)
+    if not cached or not gemini_chain.remember_faq_answer(
+        session_id, chat_request.query, cached["response"]
+    ):
+        return None
+
+    return jsonify({
+        "success": True,
+        "data": {
+            **cached,
+            "session_id": session_id,
+            "cached": True,
+            "search_used": False,
+        },
+    }), 200
+
+
 # Chat Endpoints
 @chat_bp.route('/chat', methods=['POST'])
 def chat():
@@ -62,6 +95,9 @@ def chat():
         
         data = request.get_json()
         chat_request = ChatRequest(**data)
+        cached = cached_faq_response(chat_request)
+        if cached:
+            return cached
         
         logger.info(f"Chat request received: {chat_request.query[:100]}...")
         
@@ -114,6 +150,9 @@ def intelligent_chat():
         
         data = request.get_json()
         chat_request = ChatRequest(**data)
+        cached = cached_faq_response(chat_request)
+        if cached:
+            return cached
         
         logger.info(f"Intelligent chat request received: {chat_request.query[:100]}...")
         

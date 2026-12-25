@@ -41,6 +41,12 @@ class Config:
     
     # Memory configuration
     CONVERSATION_MEMORY_SIZE = int(os.environ.get('CONVERSATION_MEMORY_SIZE', '10'))
+
+    # Reviewed public FAQ cache. An unset threshold allows exact FAQ matches only.
+    ENABLE_FAQ_CACHE = os.environ.get('ENABLE_FAQ_CACHE', 'false').lower() == 'true'
+    FAQ_CACHE_MIN_SIMILARITY = os.environ.get('FAQ_CACHE_MIN_SIMILARITY', '')
+    SUPABASE_URL = os.environ.get('SUPABASE_URL', '')
+    SUPABASE_KEY = os.environ.get('SUPABASE_KEY', '')
     
     @classmethod
     def validate_config(cls) -> bool:

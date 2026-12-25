@@ -10,7 +10,7 @@ import { API_CONFIG } from '../lib/constants';
  *   - web search enabled → /chat/force-search
  *   - otherwise          → /chat/intelligent
  */
-export function useChat({ activeThreadId, pushUserMessage, appendMessages, clearStorageOnly = false }) {
+export function useChat({ activeThreadId, getThread, pushUserMessage, appendMessages }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [searchEnabled, setSearchEnabled] = useState(false);
@@ -26,6 +26,7 @@ export function useChat({ activeThreadId, pushUserMessage, appendMessages, clear
       setIsLoading(true);
       setError(null);
 
+      const allowFaqCache = getThread(activeThreadId)?.messages?.length === 0;
       // Optimistically add the user message.
       pushUserMessage(activeThreadId, trimmed);
 
@@ -36,13 +37,14 @@ export function useChat({ activeThreadId, pushUserMessage, appendMessages, clear
         } else if (searchEnabled) {
           response = await api.forceSearchChat(trimmed, activeThreadId);
         } else {
-          response = await api.intelligentChat(trimmed, activeThreadId);
+          response = await api.intelligentChat(trimmed, activeThreadId, null, allowFaqCache);
         }
 
         const metadata = {
           model: response?.model,
           sessionId: response?.session_id,
           timestamp: response?.timestamp,
+          sources: response?.sources || [],
         };
 
         if (attachedDocument) {
@@ -53,7 +55,6 @@ export function useChat({ activeThreadId, pushUserMessage, appendMessages, clear
           metadata.searchUsed = response.search_used;
           metadata.searchReason = response.search_decision.reason;
           metadata.enhanced = response.enhanced;
-          metadata.sources = response.sources || [];
           metadata.searchMethod = response.search_method;
         }
 
@@ -72,7 +73,7 @@ export function useChat({ activeThreadId, pushUserMessage, appendMessages, clear
         setIsLoading(false);
       }
     },
-    [activeThreadId, attachedDocument, searchEnabled, pushUserMessage, appendMessages]
+    [activeThreadId, getThread, attachedDocument, searchEnabled, pushUserMessage, appendMessages]
   );
 
   const toggleSearch = useCallback(() => {

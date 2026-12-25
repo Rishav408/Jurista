@@ -16,6 +16,7 @@ export function useChatApp() {
   const threadsApi = useThreads();
   const chatApi = useChat({
     activeThreadId: threadsApi.activeThreadId,
+    getThread: threadsApi.getThread,
     pushUserMessage: threadsApi.pushUserMessage,
     appendMessages: threadsApi.appendMessages,
   });

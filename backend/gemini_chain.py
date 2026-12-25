@@ -135,6 +135,14 @@ class GeminiChainManager:
             
         return self.conversation_chains[session_id]
 
+    def remember_faq_answer(self, session_id: str, question: str, answer: str) -> bool:
+        """Record a cached first turn so follow-up questions retain the context."""
+        memory = self._get_or_create_session_chain(session_id).memory
+        if memory.chat_memory.messages:
+            return False
+        memory.save_context({"input": question}, {"response": answer})
+        return True
+
     def chat(self, user_input: str, session_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Process a user chat message through the Gemini chain.
