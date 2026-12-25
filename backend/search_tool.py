@@ -5,6 +5,7 @@ Retrieves structured search results and integrates them with Gemini responses.
 """
 
 import logging
+import re
 from typing import Dict, List, Optional, Any
 from urllib.parse import urlsplit
 from ddgs import DDGS
@@ -16,6 +17,12 @@ from langchain.chains import LLMChain
 from config import get_config
 
 logger = logging.getLogger(__name__)
+
+SEARCH_STOP_WORDS = frozenset({
+    "about", "against", "answer", "could", "does", "explain", "from", "have", "latest",
+    "official", "please", "should", "text", "that", "their", "these", "they", "this",
+    "under", "what", "when", "where", "which", "will", "with", "would", "your",
+})
 
 class SearchToolManager:
     """
@@ -241,11 +248,13 @@ class SearchToolManager:
     def _robust_search(self, query: str, max_results: Optional[int] = None) -> Dict[str, Any]:
         """Return linkable sources and excerpts from the first usable backend."""
         limit = min(10, max(1, max_results or self.config.SEARCH_MAX_RESULTS))
+        sites = set(re.findall(r"(?:^|\s)site:([\w.-]+)", query.lower()))
+        terms = set(re.findall(r"[^\W\d_]{4,}", re.sub(r"\bsite:\S+", "", query.lower()))) - SEARCH_STOP_WORDS
         client = DDGS(timeout=min(8, self.config.SEARCH_TIMEOUT))
         for provider, method in (("duckduckgo", "duckduckgo"), ("yahoo", "yahoo_fallback")):
             try:
                 results = client.text(query, backend=provider, max_results=limit)
-                sources = self._linkable_sources(results)
+                sources = self._linkable_sources(results, sites, terms)
                 if sources:
                     return {
                         "content": "\n\n".join(
@@ -265,7 +274,7 @@ class SearchToolManager:
         }
 
     @staticmethod
-    def _linkable_sources(results) -> list[dict[str, str]]:
+    def _linkable_sources(results, sites: set[str], terms: set[str]) -> list[dict[str, str]]:
         sources = []
         seen = set()
         for result in results:
@@ -279,6 +288,12 @@ class SearchToolManager:
                 if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username:
                     continue
             except ValueError:
+                continue
+            if sites and not any(parsed.hostname == site or parsed.hostname.endswith(f".{site}") for site in sites):
+                continue
+            # Scraped engines sometimes return related suggestions for a different query.
+            excerpt_words = set(re.findall(r"[^\W\d_]{4,}", f"{title} {description} {parsed.path}".lower()))
+            if len(terms & excerpt_words) < min(len(terms), 2):
                 continue
             seen.add(url)
             sources.append({"title": title, "url": url, "description": description})

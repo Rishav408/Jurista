@@ -51,6 +51,28 @@ class SearchSourcesTests(unittest.TestCase):
         self.assertEqual(result["search_method"], "fallback")
         self.assertEqual(result["sources"], [])
 
+    @patch("search_tool.DDGS")
+    def test_rejects_unrelated_suggestions_and_respects_explicit_site(self, ddgs):
+        ddgs.return_value.text.return_value = [
+            {"title": "India",
+             "href": "https://en.wikipedia.org/wiki/India",
+             "body": "A country in South Asia."},
+            {"title": "Indian Contract Act",
+             "href": "https://guide.example/contract-act",
+             "body": "An excerpt from an unofficial site."},
+            {"title": "The Indian Contract Act, 1872",
+             "href": "https://www.indiacode.gov.in/items/contract-act",
+             "body": "Official record."},
+        ]
+        result = self.search.simple_search("Indian Contract Act site:indiacode.gov.in")
+        self.assertEqual([source["url"] for source in result["sources"]], [
+            "https://www.indiacode.gov.in/items/contract-act",
+        ])
+
+        ddgs.return_value.text.return_value = [ddgs.return_value.text.return_value[0]]
+        result = self.search.simple_search("Indian Contract Act 1872 India Code official text")
+        self.assertEqual(result["sources"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
