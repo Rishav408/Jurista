@@ -23,7 +23,7 @@ The live workspace supports sign-in for existing or provisioned accounts. Public
 | Priority | Status | Scope |
 | --- | --- | --- |
 | 1 | **Live and verified** | Exact and semantic FAQ matches, Supabase Auth, account-owned history, and browser-local guest history. |
-| 2 | **Next up** | A single-pass answer format that presents relevant legal positions and a balanced synthesis for questions that need it. |
+| 2 | **In development** | An opt-in single-pass answer format that presents relevant legal positions and a balanced synthesis. |
 | 3 | **Planned** | Landmark precedent retrieval and Indian Kanoon grounding. |
 | 4 | **Planned** | A legal knowledge graph for relationships between statutes, exceptions, and remedies. |
 
@@ -83,7 +83,7 @@ Open [http://localhost:3000/chat](http://localhost:3000/chat). For the account w
 
 | From | Command | Purpose |
 | --- | --- | --- |
-| `backend/` | `python -m unittest -v test_faq_cache test_saved_chat` | Offline regression tests for FAQ routing and authenticated chat. |
+| `backend/` | `python -m unittest -v test_reasoning test_faq_cache test_saved_chat` | Offline regressions for reasoning, FAQ routing, and authenticated chat. |
 | `backend/` | `python test_backend.py` | Smoke test against a running API. Uses the configured providers. |
 | `frontend/` | `npm run build` | Build the production SPA into `frontend/dist`. |
 

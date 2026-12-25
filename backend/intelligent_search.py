@@ -6,6 +6,7 @@ versus relying on the LLM's built-in knowledge for answering legal questions.
 """
 
 import logging
+from time import perf_counter
 from typing import Dict, List, Optional, Any, Tuple
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.prompts import PromptTemplate
@@ -184,6 +185,8 @@ class IntelligentSearchManager:
             
             # Step 1: Determine if search is needed
             should_search, search_reason = self.should_search(user_input)
+            if self.config.ENABLE_MULTI_PERSPECTIVE_REASONING:
+                return self._single_pass_chat(user_input, session_id, history, should_search, search_reason)
             
             # Step 2: Get initial LLM response
             from gemini_chain import gemini_chain
@@ -282,6 +285,8 @@ class IntelligentSearchManager:
         """
         try:
             logger.info("Processing forced search chat request")
+            if self.config.ENABLE_MULTI_PERSPECTIVE_REASONING:
+                return self._single_pass_chat(user_input, session_id, history, True, "user_requested")
             
             # Get initial LLM response
             from gemini_chain import gemini_chain
@@ -361,6 +366,49 @@ class IntelligentSearchManager:
             logger.error(f"Error in forced search chat: {e}")
             raise
     
+    def _single_pass_chat(self, user_input, session_id, history, should_search, search_reason):
+        """Collect web evidence before generating and storing the final answer."""
+        from gemini_chain import gemini_chain
+
+        evidence = None
+        search_metadata = {}
+        if should_search:
+            try:
+                started = perf_counter()
+                results = search_tool.search_and_synthesize(
+                    query=user_input, max_results=self.config.SEARCH_MAX_RESULTS
+                )
+                excerpts = (results.get("search_response") or "").strip()
+                method = results.get("search_method", "unknown")
+                if excerpts and excerpts.casefold() != "no search results found" and method != "fallback":
+                    sources = results.get("sources") or []
+                    evidence = {"excerpts": excerpts[:12000], "sources": sources}
+                    search_metadata = {
+                        "sources": sources,
+                        "search_results": results,
+                        "search_method": method,
+                        "search_time": perf_counter() - started,
+                    }
+                else:
+                    search_metadata["search_note"] = "Search returned no usable evidence"
+            except Exception as error:
+                logger.warning("Web evidence retrieval failed (%s)", type(error).__name__)
+                search_metadata["search_error"] = "Web search unavailable"
+
+        answer = gemini_chain.chat(
+            user_input, session_id, history=history, web_evidence=evidence, search_attempted=should_search
+        )
+        return {
+            "response": answer["response"],
+            "session_id": session_id,
+            "model": answer["model"],
+            "timestamp": answer["timestamp"],
+            "search_decision": {"should_search": should_search, "reason": search_reason},
+            "search_used": evidence is not None,
+            "enhanced": evidence is not None,
+            **search_metadata,
+        }
+
     def _get_timestamp(self) -> str:
         """Get current timestamp in ISO format."""
         from datetime import datetime

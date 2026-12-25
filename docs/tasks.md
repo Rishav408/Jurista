@@ -3,7 +3,7 @@
 **Document:** `docs/tasks.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status** Production baseline and Priority 1 complete. Priority 2 is next.
+**Status** Production baseline and Priority 1 complete. Priority 2 is in development.
 
 **Primary References:** `docs/prd.md`, `docs/architecture.md`  
 
@@ -110,12 +110,12 @@ Live and user-verified in the [Priority 1 release](priority_1_semantic_caching_a
 
 ### Priority 2: Single-Pass Multi-Perspective Judicial Reasoning
 
-- [ ] **TASK-P2.1: Define the baseline and eligibility**
-  - Capture synthetic fixtures and baseline timings for simple questions, disputed scenarios, documents, search, and saved follow-ups.
-- [ ] **TASK-P2.2: Build the single-pass answer path**
-  - Cover the relevant positions and a balanced synthesis in one final generation. Preserve FAQ hits and the existing Markdown, citation, and history contracts.
+- [x] **TASK-P2.1: Define the baseline and eligibility**
+  - Record synthetic fixtures, expected answer behavior, and route call counts for simple questions, disputed scenarios, documents, search, and saved follow-ups.
+- [x] **TASK-P2.2: Build the single-pass answer path**
+  - Implement and test the opt-in path locally. Preserve FAQ hits and the existing Markdown, citation, and history contracts.
 - [ ] **TASK-P2.3: Validate and stage the rollout**
-  - Check answer quality, isolated generation call counts, whole-route call counts, warm latency, and guest and account regressions before production rollout.
+  - Review actual answer quality, live search coverage, and warm latency in staging. Keep production on the baseline until those checks pass.
 
 ### Priority 3: Court Jurisprudence & Indian Kanoon Grounding
 

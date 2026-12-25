@@ -1,6 +1,20 @@
 # Priority 2 · Single-pass multi-perspective legal reasoning
 
-**Status** Next planned milestone. [Priority 1](priority_1_semantic_caching_and_storage.md) is live and forms the baseline for this work.
+**Status** Implemented behind an opt-in flag. [Priority 1](priority_1_semantic_caching_and_storage.md) remains the production baseline while the new path is evaluated.
+
+## Sample questions and expected answers
+
+The [synthetic fixtures](../backend/fixtures/priority_2_reasoning.json) are the review set. Expected answers describe the issues and limits each response should cover. They give reviewers a rubric without requiring exact model wording.
+
+| Sample | Expected behavior |
+| --- | --- |
+| Security footage and disputed bag ownership | Present the prosecution and defense positions, explain which facts matter, and avoid deciding guilt. |
+| Payment withheld after a disputed delivery delay | Present the customer and supplier positions and explain why the agreement and communications matter. |
+| Unexplained deposit deduction | Ask for the type of deposit and authority for the deduction before giving a definite conclusion. |
+| Meaning of jurisdiction | Give a concise definition. |
+| A disputed clause in an uploaded document | Use the supplied wording, identify competing positions, and separate allegations from evidence. |
+| Search-backed dispute and a saved follow-up | Preserve source links and generate using the retrieved evidence or restored thread context. |
+| Reviewed Article 21 FAQ | Return the cached answer and source without invoking answer generation. |
 
 ## Outcome
 
@@ -39,6 +53,21 @@ Use concise user-facing justification. Treat document and search excerpts as evi
 4. **Verify locally and in staging before rollout.** Review actual sample answers against a rubric for relevance, both positions, accurate use of authorities, context, uncertainty, and disclaimer. Test the API response contract, saved turn persistence, and current frontend rendering. Review the traces before enabling the path in production.
 
 **Single-pass budget** means one final Gemini generation for an eligible reasoning response. Search classification and retrieval can involve additional work in the existing pipeline. Count those operations separately and report both the final-generation count and the whole-route count. Free-tier quota and deployment latency must be assessed from the actual environment.
+
+## Verification and configuration
+
+Run `python -m unittest -v test_reasoning test_faq_cache test_saved_chat` from `backend/`. To review model output, set `ENABLE_MULTI_PERSPECTIVE_REASONING=true` in a local or staging backend and use the synthetic fixture set.
+
+| Generated route | Previous successful path | Opt-in path |
+| --- | --- | --- |
+| Plain chat or document chat | One answer generation | One answer generation |
+| Automatic chat without web evidence | One search decision and one answer generation | One search decision and one answer generation |
+| Automatic chat with web evidence | One search decision, one draft, and one synthesis | One search decision and one final generation after retrieval |
+| Forced search with web evidence | One draft and one synthesis | One final generation after retrieval |
+
+The offline route tests count calls with substituted model and retrieval providers. A successful search keeps the source list and search metadata. The opt-in path has no preliminary draft, so it omits `original_response`. Review response quality and warm-service latency in staging before enabling the flag in production.
+
+Live Gemini smoke checks with the synthetic fixtures exposed an unsupported statutory reference in the first draft of the prompt. The revised prompt requires evidence for specific legal references and asks for shorter definitions and clearer treatment of missing facts. The rerun passed the fixture smoke checks for length, disclaimer, and unsupported section numbers. Staging still needs broader answer review and real search evidence.
 
 ## Release checks
 

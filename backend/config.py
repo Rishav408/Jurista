@@ -48,6 +48,11 @@ class Config:
     SUPABASE_URL = os.environ.get('SUPABASE_URL', '')
     SUPABASE_KEY = os.environ.get('SUPABASE_KEY', '')
     SUPABASE_PUBLISHABLE_KEY = os.environ.get('SUPABASE_PUBLISHABLE_KEY', '')
+
+    # Priority 2 is opt-in until the staged answer-quality review is complete.
+    ENABLE_MULTI_PERSPECTIVE_REASONING = (
+        os.environ.get('ENABLE_MULTI_PERSPECTIVE_REASONING', 'false').lower() == 'true'
+    )
     
     @classmethod
     def validate_config(cls) -> bool:

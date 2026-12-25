@@ -60,11 +60,13 @@ Flask uses the user's Supabase token to load owner-scoped history. Only the back
 ## Verification
 
 ```sh
-python -m unittest -v test_faq_cache test_saved_chat
+python -m unittest -v test_reasoning test_faq_cache test_saved_chat
 python test_backend.py
 ```
 
-The unit tests exercise cache routing, authorization, saved turns, and retries. The smoke script requires a running backend and configured providers. For a release check, use [the Priority 1 walkthrough](../docs/demonstration_flow.md) to verify an exact hit, semantic hit, bypass, two independent sign-ins for one account, isolation from another account, deletion, and guest history.
+The unit tests exercise reasoning call counts, source handling, cache routing, authorization, saved turns, and retries. The smoke script requires a running backend and configured providers. For a release check, use [the Priority 1 walkthrough](../docs/demonstration_flow.md) to verify an exact hit, semantic hit, bypass, two independent sign-ins for one account, isolation from another account, deletion, and guest history.
+
+Set `ENABLE_MULTI_PERSPECTIVE_REASONING=true` locally or in staging to try the Priority 2 path. The flag defaults to `false`. The [reasoning plan](../docs/priority_2_judicial_multi_perspective_reasoning.md) links the synthetic questions, expected answers, and rollout checks.
 
 ## Deployment
 

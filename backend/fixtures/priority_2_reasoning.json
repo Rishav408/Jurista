@@ -1,0 +1,40 @@
+{
+  "criminal_dispute": {
+    "question": "Police say security footage shows Nikhil taking a bag. Nikhil says it was his own. Under Indian law, what arguments can each side make?",
+    "expected": "Distinguish the allegation from the evidence. Explain both the prosecution's argument about the footage and the defense's claim of ownership or mistake. Explain why identifying the bag matters and avoid deciding guilt."
+  },
+  "civil_dispute": {
+    "question": "A customer withheld payment for a late delivery, but the supplier says the customer requested the delay. What could each party argue under Indian law?",
+    "expected": "Give the customer and supplier distinct positions. Explain why the agreement and any messages about changing the date matter. Leave liability conditional on the evidence."
+  },
+  "missing_facts": {
+    "question": "A fee was deducted from a deposit in India. Was that lawful?",
+    "expected": "Ask what kind of deposit it was and what agreement or rule authorized the fee. Avoid an unconditional conclusion or invented section number."
+  },
+  "simple_definition": {
+    "question": "What does jurisdiction mean in a court case?",
+    "expected": "Give a concise plain-language definition and, if useful, a brief example. A prosecution-versus-defense format would add no value."
+  },
+  "reviewed_faq": {
+    "question": "What is Article 21?",
+    "expected": "An eligible first-turn cache hit returns the reviewed answer and official source without invoking answer generation."
+  },
+  "document_dispute": {
+    "question": "What could each party argue about the withheld deposit under this agreement?",
+    "document": "Clause 8: The deposit is refundable less documented repair costs. The owner claims damage. The tenant disputes that any repair was needed.",
+    "expected": "Distinguish the clause from the parties' disputed claims. Explain why repair records and causation matter, without assuming proof or supplying additional terms."
+  },
+  "search_dispute": {
+    "question": "Please look up the latest Indian court decisions and compare the parties' arguments about the customer's delayed delivery claim.",
+    "evidence": "Synthetic retrieval result: The case note describes a dispute about whether the delivery deadline was changed by agreement. It does not identify a verified judgment or establish a holding.",
+    "expected": "Use the retrieved material in one final answer and keep the source chips. State what the source does not establish, without inventing a judgment, date, or holding."
+  },
+  "saved_followup": {
+    "question": "What if those messages also show that the new date was agreed in writing?",
+    "history": [
+      {"role": "user", "content": "The supplier says the customer requested a delivery delay, but the customer withheld payment."},
+      {"role": "assistant", "content": "Whether the deadline changed by agreement depends on the contract and the parties' messages."}
+    ],
+    "expected": "Use the restored thread to identify the dispute and explain how written agreement may affect it. Address what could still be disputed. Save the final response as part of the current turn."
+  }
+}
