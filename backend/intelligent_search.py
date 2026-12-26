@@ -6,15 +6,23 @@ versus relying on the LLM's built-in knowledge for answering legal questions.
 """
 
 import logging
+import re
 from time import perf_counter
 from typing import Dict, List, Optional, Any, Tuple
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.prompts import PromptTemplate
 from langchain.chains import LLMChain
 from config import get_config
+from indian_kanoon import search_judgments
+from precedents import (
+    CASE_CITATION, CASE_REQUEST, VERSUS, case_terms, direct_judgment_url, lookup_precedents,
+    matches_case_scope,
+)
 from search_tool import search_tool
 
 logger = logging.getLogger(__name__)
+PRECEDENT_MIN_SIMILARITY = 0.65
+DISCLAIMER_START = re.compile(r"(?im)^\s*[*_> ]*Please note:\s*This information is for educational purposes")
 
 class IntelligentSearchManager:
     """
@@ -74,9 +82,10 @@ class IntelligentSearchManager:
 **Query to analyze:** {query}
 
 **Instructions:**
-- Respond with only "YES" or "NO"
-- If YES, also provide a brief reason (1-2 words) like "recent", "current", "amendment", etc.
-- If NO, provide a brief reason like "basic", "established", "general", etc.
+- Start with "YES" or "NO" and give one reason.
+- Give "case law" as the reason when a judgment, judicial precedent, or court-developed doctrine
+  would materially help answer the question. Use YES for current research and NO for settled case law.
+- Otherwise provide a brief reason such as "recent", "amendment", "basic", or "general".
 
 **Response format:** YES/NO - reason"""
             )
@@ -185,8 +194,9 @@ class IntelligentSearchManager:
             
             # Step 1: Determine if search is needed
             should_search, search_reason = self.should_search(user_input)
-            if self.config.ENABLE_MULTI_PERSPECTIVE_REASONING:
-                return self._single_pass_chat(user_input, session_id, history, should_search, search_reason)
+            precedents = self._retrieve_precedents(user_input, search_reason)
+            if self.config.ENABLE_MULTI_PERSPECTIVE_REASONING or precedents is not None:
+                return self._single_pass_chat(user_input, session_id, history, should_search, search_reason, precedents)
             
             # Step 2: Get initial LLM response
             from gemini_chain import gemini_chain
@@ -286,8 +296,9 @@ class IntelligentSearchManager:
         """
         try:
             logger.info("Processing forced search chat request")
-            if self.config.ENABLE_MULTI_PERSPECTIVE_REASONING:
-                return self._single_pass_chat(user_input, session_id, history, True, "user_requested")
+            precedents = self._retrieve_precedents(user_input, "user_requested")
+            if self.config.ENABLE_MULTI_PERSPECTIVE_REASONING or precedents is not None:
+                return self._single_pass_chat(user_input, session_id, history, True, "user_requested", precedents)
             
             # Get initial LLM response
             from gemini_chain import gemini_chain
@@ -368,13 +379,52 @@ class IntelligentSearchManager:
             logger.error(f"Error in forced search chat: {e}")
             raise
     
-    def _single_pass_chat(self, user_input, session_id, history, should_search, search_reason):
-        """Collect web evidence before generating and storing the final answer."""
+    def _retrieve_precedents(self, query: str, reason: str) -> tuple[list[dict], str] | None:
+        """Return None for a non-case query, and an empty list when both sources miss."""
+        if not self.config.ENABLE_PRECEDENT_GROUNDING:
+            return None
+        reference = CASE_CITATION.search(query)
+        terms = case_terms(query)
+        if not reference and (
+            len(query) > 500 or not terms
+            or not (CASE_REQUEST.search(query) or VERSUS.search(query) or "case law" in reason.lower())
+        ):
+            return None
+
+        sources = []
+        if self.config.SUPABASE_URL and self.config.SUPABASE_KEY:
+            try:
+                rows = lookup_precedents(
+                    reference[0] if reference else query,
+                    limit=3, semantic_threshold=None if reference else PRECEDENT_MIN_SIMILARITY,
+                )
+                for row in rows:
+                    name, url = row["case_name"], row["judgment_url"]
+                    citation, court, year = row["citation"], row["court"], row["year"]
+                    doctrine, holding = row["legal_doctrine"], row["key_holding"]
+                    if not direct_judgment_url(url) or not matches_case_scope(query, court, year, name, citation):
+                        continue
+                    if row.get("similarity") is not None and not terms & case_terms(f"{name} {doctrine} {holding}"):
+                        continue
+                    sources.append({
+                        "title": f"{name} · {citation}", "url": url,
+                        "description": f"{court}, {year}\n{doctrine}\nReviewed holding: {holding}",
+                    })
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+                logger.warning("Landmark precedent lookup unavailable (%s)", type(error).__name__)
+        if sources:
+            return sources[:2], "supabase_precedents"
+        return search_judgments(query), "indian_kanoon"
+
+    def _single_pass_chat(self, user_input, session_id, history, should_search, search_reason, precedents=None):
+        """Collect evidence before generating an answer and attach verified judgment links."""
         from gemini_chain import gemini_chain
 
+        judgments, precedent_method = precedents if precedents is not None else (None, None)
+        kanoon_attempted = precedent_method == "indian_kanoon"
         evidence = None
         search_metadata = {}
-        if should_search:
+        if should_search and not (kanoon_attempted and judgments):
             try:
                 started = perf_counter()
                 results = search_tool.search_and_synthesize(
@@ -397,17 +447,34 @@ class IntelligentSearchManager:
                 logger.warning("Web evidence retrieval failed (%s)", type(error).__name__)
                 search_metadata["search_error"] = "Web search unavailable"
 
+        search_attempted = should_search or kanoon_attempted
         answer = gemini_chain.chat(
-            user_input, session_id, history=history, web_evidence=evidence, search_attempted=should_search
+            user_input, session_id, history=history, web_evidence=evidence,
+            search_attempted=search_attempted, precedent_evidence=judgments,
         )
+        response = answer["response"]
+        if judgments:
+            sources = {source["url"]: source for source in judgments}
+            for source in search_metadata.get("sources", []):
+                sources.setdefault(source["url"], source)
+            search_metadata["sources"] = list(sources.values())
+            search_metadata.setdefault("search_method", precedent_method)
+            citation_lines = []
+            for source in judgments:
+                title = re.sub(r"([\\\[\]*_`])", r"\\\1", source["title"])
+                citation_lines.append(f"- [{title}](<{source['url']}>)")
+            links = "**Judgments consulted**\n\n" + "\n".join(citation_lines)
+            disclaimer = DISCLAIMER_START.search(response)
+            boundary = disclaimer.start() if disclaimer else len(response)
+            response = "\n\n".join(part.strip() for part in (response[:boundary], links, response[boundary:]) if part.strip())
         return {
-            "response": answer["response"],
+            "response": response,
             "session_id": session_id,
             "model": answer["model"],
             "timestamp": answer["timestamp"],
-            "search_decision": {"should_search": should_search, "reason": search_reason},
-            "search_used": evidence is not None,
-            "enhanced": evidence is not None,
+            "search_decision": {"should_search": search_attempted, "reason": search_reason},
+            "search_used": evidence is not None or bool(kanoon_attempted and judgments),
+            "enhanced": evidence is not None or bool(judgments),
             **search_metadata,
         }
 

@@ -17,6 +17,13 @@ FIXTURES = json.loads(
 )
 FINAL_ANSWER = "A generated final answer for the synthetic fixture."
 SOURCE = {"title": "Synthetic case note", "url": "https://example.test/case-note"}
+LANDMARK = {
+    "case_name": "Arnesh Kumar v. State of Bihar", "citation": "(2014) 8 SCC 273",
+    "court": "Supreme Court of India", "year": 2014, "legal_doctrine": "Mechanical arrest",
+    "key_holding": "Police must assess statutory grounds for arrest.",
+    "judgment_url": "https://aphc.gov.in/docs/imp_judgements/Arnesh%20Kumar%20Vs.%20State%20of%20Bihar.pdf",
+}
+KANOON_URL = "https://indiankanoon.org/doc/172105947/"
 
 
 class RecordingLLM(FakeListLLM):
@@ -46,6 +53,7 @@ class ReasoningTests(unittest.TestCase):
         for target, name, value in (
             (Config, "ENABLE_MULTI_PERSPECTIVE_REASONING", True),
             (Config, "ENABLE_FAQ_CACHE", True),
+            (Config, "ENABLE_PRECEDENT_GROUNDING", False),
             (self.gemini, "llm", self.llm),
             (self.search, "decision_chain", Mock()),
             (self.search, "synthesis_chain", Mock()),
@@ -209,6 +217,111 @@ class ReasoningTests(unittest.TestCase):
         self.search.synthesis_chain.run.assert_called_once()
         self.assertEqual(len(self.llm.prompts), 1)
         self.assertNotIn("Choose the answer shape", self.llm.prompts[0])
+
+    @patch.object(Config, "ENABLE_PRECEDENT_GROUNDING", True)
+    @patch.multiple(Config, SUPABASE_URL="https://test.supabase.example", SUPABASE_KEY="test")
+    @patch("intelligent_search.search_judgments")
+    @patch("intelligent_search.lookup_precedents", return_value=[LANDMARK])
+    def test_guest_precedent_answer_includes_supabase_judgment_link(self, lookup, kanoon):
+        self.search.decision_chain.run.return_value = "NO - case law"
+        self.llm.responses = [FINAL_ANSWER + "\n\n*Please note: This information is for educational purposes only.*"]
+        result = self.client.post("/api/chat/intelligent", json={
+            "query": "What did the Supreme Court hold in (2014) 8 SCC 273?", "session_id": "precedent",
+        })
+        self.assertEqual(result.status_code, 200)
+        data = result.json["data"]
+        self.assertEqual(data["search_method"], "supabase_precedents")
+        self.assertFalse(data["search_used"])
+        self.assertEqual([source["url"] for source in data["sources"]], [LANDMARK["judgment_url"]])
+        link = "(<" + LANDMARK["judgment_url"] + ">)"
+        self.assertIn(link, data["response"])
+        self.assertLess(data["response"].index(link), data["response"].index("Please note:"))
+        self.assertIn(LANDMARK["key_holding"], self.llm.prompts[0])
+        lookup.assert_called_once_with("(2014) 8 SCC 273", limit=3, semantic_threshold=None)
+        kanoon.assert_not_called()
+
+    @patch.object(Config, "ENABLE_PRECEDENT_GROUNDING", True)
+    @patch.multiple(Config, SUPABASE_URL="https://test.supabase.example", SUPABASE_KEY="test")
+    @patch("intelligent_search.search_tool.search_and_synthesize")
+    @patch("intelligent_search.lookup_precedents", return_value=[LANDMARK])
+    @patch("indian_kanoon._fetch")
+    def test_forced_search_uses_verified_kanoon_document_when_landmark_is_unrelated(self, fetch, lookup, web):
+        from indian_kanoon import _robots
+
+        _robots.cache_clear()
+        self.addCleanup(_robots.cache_clear)
+        search_page = b"""
+            <div class="result"><div class="headline"><a href="/search/">Search</a></div></div>
+            <div class="result"><div class="headline"><a href="https://example.test/doc/99/">Off site</a></div></div>
+            <div class="result"><div class="headline"><a href="/docfragment/172105947/?formInput=test">Excerpt</a></div></div>
+        """
+        judgment = b"""
+            <div class="judgments">
+              <h3 class="docsource_main">Supreme Court of India</h3>
+              <h2 class="doc_title">Arjun Panditrao Khotkar vs Kailash Kushanrao Gorantyal on 14 July, 2020</h2>
+              <p>The certificate required by Section 65B is a condition of admissibility for the electronic evidence under consideration.</p>
+            </div>
+        """
+        fetch.side_effect = [b"User-agent: *\nDisallow: /cached/\n", search_page, judgment]
+        result = self.client.post("/api/chat/force-search", json={
+            "query": "Supreme Court judgment in Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal",
+            "session_id": "kanoon",
+        })
+        self.assertEqual(result.status_code, 200)
+        data = result.json["data"]
+        self.assertTrue(data["search_used"])
+        self.assertEqual(data["search_method"], "indian_kanoon")
+        self.assertEqual([source["url"] for source in data["sources"]], [KANOON_URL])
+        self.assertIn(f"(<{KANOON_URL}>)", data["response"])
+        self.assertNotIn("docfragment", data["response"])
+        self.assertIn("condition of admissibility", self.llm.prompts[0])
+        self.assertEqual(fetch.call_args.args, ("/doc/172105947/",))
+        self.assertEqual(fetch.call_count, 3)
+        lookup.assert_called_once()
+        web.assert_not_called()
+
+    @patch.object(Config, "ENABLE_PRECEDENT_GROUNDING", True)
+    @patch.object(Config, "ENABLE_MULTI_PERSPECTIVE_REASONING", False)
+    @patch.multiple(Config, SUPABASE_URL="https://test.supabase.example", SUPABASE_KEY="test")
+    @patch("saved_chat.supabase_post")
+    @patch("intelligent_search.lookup_precedents", return_value=[LANDMARK])
+    def test_saved_chat_persists_precedent_answer_and_source(self, lookup, rpc):
+        self.search.decision_chain.run.return_value = "NO - case law"
+        rpc.side_effect = [
+            Mock(**{"json.return_value": {
+                "owner_id": str(uuid4()), "revision": 1, "history": [], "existing_reply": None,
+            }}),
+            Mock(**{"json.return_value": {"content": "saved"}}),
+        ]
+        response = self.client.post("/api/chat/saved", headers={"Authorization": "Bearer fixture"}, json={
+            "thread_id": str(uuid4()), "turn_id": str(uuid4()),
+            "query": "Explain the Arnesh Kumar v. State of Bihar judgment",
+        })
+        self.assertEqual(response.status_code, 200)
+        saved = rpc.call_args.args[1]
+        self.assertIn(f"(<{LANDMARK['judgment_url']}>)", saved["answer"])
+        self.assertEqual(saved["answer_metadata"]["sources"][0]["url"], LANDMARK["judgment_url"])
+        self.assertIn(LANDMARK["key_holding"], self.llm.prompts[0])
+        self.assertNotIn("Choose exactly one answer shape", self.llm.prompts[0])
+        lookup.assert_called_once()
+
+    @patch.object(Config, "ENABLE_PRECEDENT_GROUNDING", True)
+    @patch.multiple(Config, SUPABASE_URL="https://test.supabase.example", SUPABASE_KEY="test")
+    @patch("intelligent_search.search_judgments", return_value=[])
+    @patch("intelligent_search.lookup_precedents", side_effect=OSError("Unavailable"))
+    def test_case_lookup_failure_continues_without_unverified_links(self, lookup, kanoon):
+        self.search.decision_chain.run.return_value = "NO - case law"
+        result = self.client.post("/api/chat/intelligent", json={
+            "query": "Find the judgment in an unfamiliar case on the issue.", "session_id": "case-miss",
+        })
+        self.assertEqual(result.status_code, 200)
+        data = result.json["data"]
+        self.assertFalse(data["search_used"])
+        self.assertNotIn("sources", data)
+        self.assertEqual(data["response"], FINAL_ANSWER)
+        self.assertIn('"judgments": []', self.llm.prompts[0])
+        lookup.assert_called_once()
+        kanoon.assert_called_once()
 
 
 if __name__ == "__main__":

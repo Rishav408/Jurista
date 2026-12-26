@@ -45,6 +45,21 @@ Successful chat requests use a `success` and `data` envelope. Guest APIs return 
 
 Apply [`001_faq_cache.sql`](migrations/001_faq_cache.sql) and [`002_persistent_chat_history.sql`](migrations/002_persistent_chat_history.sql) in that order. Use the same Supabase project in Render and the [frontend environment](../frontend/README.md#account-configuration).
 
+### Landmark precedent catalog
+
+Apply [`003_landmark_precedents.sql`](migrations/003_landmark_precedents.sql) after the earlier migrations. From `backend/`, use the configured Supabase server key and Gemini key to publish the [curated catalog](fixtures/landmark_precedents.json).
+
+```powershell
+python seed_precedents.py --dry-run
+python seed_precedents.py
+$env:JURISTA_TEST_LIVE_PRECEDENTS = '1'
+python -m unittest -v test_precedents
+```
+
+The seeder upserts by case slug in one request. The stored summaries describe the linked rulings and use the decision year.
+
+Intelligent and forced-search chat look up case-law requests in Supabase first. The lookup uses the case name, citation, or topic and can use semantic matching. If the catalog has no relevant case, chat searches Indian Kanoon and verifies each cited result against the full judgment page. The answer and its source chips use the direct judgment URL. The same flow runs for saved chat. Set `ENABLE_PRECEDENT_GROUNDING=false` to disable it.
+
 ### Reviewed FAQ cache
 
 From `backend/`, set the Gemini and server-side Supabase credentials, then run `python seed_faq_cache.py --expires-on YYYY-MM-DD` with a future UTC review date.
@@ -60,7 +75,7 @@ Flask uses the user's Supabase token to load owner-scoped history. Only the back
 ## Verification
 
 ```sh
-python -m unittest -v test_search_sources test_reasoning test_faq_cache test_saved_chat
+python -m unittest -v test_search_sources test_reasoning test_faq_cache test_saved_chat test_precedents
 python test_backend.py
 ```
 

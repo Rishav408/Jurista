@@ -6,6 +6,12 @@ import { formatTime } from '../../lib/utils';
 import JuristaMark from '../ui/JuristaMark';
 import SourceChips from './SourceChips';
 
+const markdownComponents = {
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+  ),
+};
+
 /** Chat message bubble. AI messages render markdown + sources + hover actions. */
 export function MessageBubble({ message }) {
   const isUser = message.role === 'user';
@@ -62,7 +68,7 @@ function AIBubble({ message }) {
 
         <div className="mt-1.5 rounded-2xl rounded-bl-md border border-[var(--border)] bg-[var(--surface-ai)] px-4 py-3 shadow-card">
           <div className="markdown-body">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+            <ReactMarkdown components={markdownComponents} remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
           </div>
 
           {/* Search provenance badge */}
@@ -104,6 +110,7 @@ function AIBubble({ message }) {
 function SearchBadge({ metadata }) {
   const forced = metadata.searchReason === 'user_requested';
   const docContext = metadata.searchReason === 'document_context';
+  const curatedJudgments = metadata.searchMethod === 'supabase_precedents';
 
   if (metadata.searchUsed) {
     return (
@@ -127,7 +134,7 @@ function SearchBadge({ metadata }) {
     <div className="mt-3 text-xs">
       <span className="inline-flex items-center gap-1.5 rounded-full bg-navy/10 px-2.5 py-1 font-medium text-navy ring-1 ring-navy/20">
         <span className="h-1.5 w-1.5 rounded-full bg-current" />
-        {docContext ? 'Answered from your document' : 'AI knowledge only'}
+        {docContext ? 'Answered from your document' : curatedJudgments ? 'Grounded in reviewed judgments' : 'AI knowledge only'}
       </span>
       <span className="ml-2 text-[var(--text-muted)]">({metadata.searchReason})</span>
     </div>

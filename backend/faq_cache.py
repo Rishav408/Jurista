@@ -26,14 +26,19 @@ QUESTION_SCOPE = re.compile(
 
 def embed_question(question: str) -> list[float]:
     """Compare question text symmetrically, using the same task for catalog and input."""
+    return embed_text(f"task: sentence similarity | query: {question}")
+
+
+def embed_text(text: str, *, timeout: tuple[float, float] = TIMEOUT) -> list[float]:
+    """Embed text with the backend's configured Gemini model and dimensions."""
     result = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:embedContent",
         headers={"x-goog-api-key": Config.GEMINI_API_KEY},
         json={
-            "content": {"parts": [{"text": f"task: sentence similarity | query: {question}"}]},
+            "content": {"parts": [{"text": text}]},
             "outputDimensionality": DIMENSIONS,
         },
-        timeout=TIMEOUT,
+        timeout=timeout,
     )
     result.raise_for_status()
     values = result.json()["embedding"]["values"]
@@ -48,7 +53,7 @@ def embed_question(question: str) -> list[float]:
 
 
 def supabase_post(path: str, payload: dict | list[dict], *, prefer: str | None = None,
-                  access_token: str | None = None):
+                  access_token: str | None = None, timeout: tuple[float, float] = TIMEOUT):
     """Use the Data API as the signed-in user or as the backend service."""
     url = Config.SUPABASE_URL.rstrip("/")
     key = Config.SUPABASE_PUBLISHABLE_KEY if access_token else Config.SUPABASE_KEY
@@ -62,7 +67,7 @@ def supabase_post(path: str, payload: dict | list[dict], *, prefer: str | None =
     if prefer:
         headers["Prefer"] = prefer
     result = requests.post(
-        f"{url}/rest/v1/{path}", headers=headers, json=payload, timeout=TIMEOUT
+        f"{url}/rest/v1/{path}", headers=headers, json=payload, timeout=timeout
     )
     result.raise_for_status()
     return result

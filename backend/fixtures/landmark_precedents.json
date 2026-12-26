@@ -1,0 +1,506 @@
+[
+  {
+    "slug": "kesavananda-bharati",
+    "case_name": "Kesavananda Bharati v. State of Kerala",
+    "citation": "(1973) 4 SCC 225",
+    "year": 1973,
+    "legal_doctrine": "Basic structure and constitutional amendment",
+    "key_holding": "Parliament's Article 368 amendment power does not extend to destroying the Constitution's basic structure.",
+    "judgment_url": "https://judgments.ecourts.gov.in/KBJ/pdfs/SCRjudgment.pdf"
+  },
+  {
+    "slug": "golak-nath",
+    "case_name": "I.C. Golak Nath v. State of Punjab",
+    "citation": "AIR 1967 SC 1643",
+    "year": 1967,
+    "legal_doctrine": "Fundamental rights and prospective overruling",
+    "key_holding": "The Court used prospective overruling when it held that Parliament could not amend fundamental rights. Kesavananda Bharati superseded that limit with the basic structure doctrine.",
+    "judgment_url": "https://manupatracademy.com/assets/pdf/subjectwise-case-guide/MANU-SC-0029-1967.pdf"
+  },
+  {
+    "slug": "minerva-mills",
+    "case_name": "Minerva Mills Ltd. v. Union of India",
+    "citation": "(1980) 3 SCC 625",
+    "year": 1980,
+    "legal_doctrine": "Limited amendment power and harmony between fundamental rights and directive principles",
+    "key_holding": "The Court invalidated provisions that claimed unlimited amendment power and extended Article 31C protection to all directive principles.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/4488.pdf"
+  },
+  {
+    "slug": "i-r-coelho",
+    "case_name": "I.R. Coelho v. State of Tamil Nadu",
+    "citation": "(2007) 2 SCC 1",
+    "year": 2007,
+    "legal_doctrine": "Ninth Schedule and basic structure review",
+    "key_holding": "Laws added to the Ninth Schedule after 24 April 1973 can be reviewed for damage to the basic structure.",
+    "judgment_url": "https://urbanrightslegal.com/cases/pdfs/i-r-coelho-v-state-of-tamil-nadu-2007.pdf"
+  },
+  {
+    "slug": "s-r-bommai",
+    "case_name": "S.R. Bommai v. Union of India",
+    "citation": "(1994) 3 SCC 1",
+    "year": 1994,
+    "legal_doctrine": "President's Rule, floor test, and secularism",
+    "key_holding": "Article 356 proclamations are subject to judicial review. A disputed legislative majority should ordinarily be tested on the floor of the House.",
+    "judgment_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year%3D1994/english/1994_2_644_1000_EN.pdf"
+  },
+  {
+    "slug": "kihoto-hollohan",
+    "case_name": "Kihoto Hollohan v. Zachillhu",
+    "citation": "1992 Supp (2) SCC 651",
+    "year": 1992,
+    "legal_doctrine": "Anti-defection and judicial review",
+    "key_holding": "The Court upheld the Tenth Schedule apart from paragraph 7 and held that the Speaker's disqualification decisions are subject to judicial review.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/12491.pdf"
+  },
+  {
+    "slug": "waman-rao",
+    "case_name": "Waman Rao v. Union of India",
+    "citation": "(1981) 2 SCC 362",
+    "year": 1980,
+    "legal_doctrine": "Ninth Schedule cutoff date",
+    "key_holding": "The Court used 24 April 1973 as the dividing date for basic structure challenges to amendments placing laws in the Ninth Schedule.",
+    "judgment_url": "https://justicevrk.com/wp-content/uploads/2023/01/Waman-Rao.pdf"
+  },
+  {
+    "slug": "l-chandra-kumar",
+    "case_name": "L. Chandra Kumar v. Union of India",
+    "citation": "(1997) 3 SCC 261",
+    "year": 1997,
+    "legal_doctrine": "Tribunals and High Court judicial review",
+    "key_holding": "Judicial review under Articles 226, 227 and 32 is part of the basic structure. Tribunal decisions remain subject to scrutiny by a High Court division bench.",
+    "judgment_url": "https://aphc.gov.in/docs/imp_judgements/L_Chandra_Kumar_vs_Union_Of_India_And_Others_on_18_March_1997.PDF"
+  },
+  {
+    "slug": "maneka-gandhi",
+    "case_name": "Maneka Gandhi v. Union of India",
+    "citation": "(1978) 1 SCC 248",
+    "year": 1978,
+    "legal_doctrine": "Fair procedure, passport impoundment, and personal liberty",
+    "key_holding": "Procedure that deprives a person of liberty under Article 21 must be fair, just and reasonable and must also satisfy applicable requirements of Articles 14 and 19.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/5154.pdf"
+  },
+  {
+    "slug": "a-k-gopalan",
+    "case_name": "A.K. Gopalan v. State of Madras",
+    "citation": "AIR 1950 SC 27",
+    "year": 1950,
+    "legal_doctrine": "Historical preventive detention and separate fundamental rights",
+    "key_holding": "The majority took a narrow approach to Article 21 and treated rights separately. R.C. Cooper and Maneka Gandhi displaced that approach.",
+    "judgment_url": "https://www.shadesofknife.in/wp-content/uploads/2018/12/A.K.-Gopalan-Vs-The-State-Of-Madras-Union-Of-India-on-19-May-1950.pdf"
+  },
+  {
+    "slug": "r-c-cooper",
+    "case_name": "R.C. Cooper v. Union of India",
+    "citation": "(1970) 1 SCC 248",
+    "year": 1970,
+    "legal_doctrine": "Bank nationalisation and the effect of state action",
+    "key_holding": "The Court assessed the effect of state action on protected rights and rejected treating fundamental rights as mutually exclusive compartments.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/1504.pdf"
+  },
+  {
+    "slug": "puttaswamy-privacy",
+    "case_name": "K.S. Puttaswamy v. Union of India",
+    "citation": "(2017) 10 SCC 1",
+    "year": 2017,
+    "legal_doctrine": "Fundamental right to privacy and informational privacy",
+    "key_holding": "The nine-judge bench unanimously recognized privacy as a fundamental right protected under Article 21 and across Part III.",
+    "judgment_url": "https://www.indiaspend.com/wp-content/uploads/2020/04/Justice_K.S.PuttaswamyRetd_..._vs_Union_Of_India_And_Ors._on_24_August_2017.pdf"
+  },
+  {
+    "slug": "puttaswamy-aadhaar",
+    "case_name": "K.S. Puttaswamy v. Union of India (Aadhaar)",
+    "citation": "(2019) 1 SCC 1",
+    "year": 2018,
+    "legal_doctrine": "Aadhaar Act, authentication, and proportionality",
+    "key_holding": "The majority upheld the core Aadhaar framework while invalidating parts, including the provision allowing private bodies to use Aadhaar authentication on the basis of contract.",
+    "judgment_url": "https://api.sci.gov.in/supremecourt/2012/35071/35071_2012_Judgement_26-Sep-2018.pdf"
+  },
+  {
+    "slug": "navtej-singh-johar",
+    "case_name": "Navtej Singh Johar v. Union of India",
+    "citation": "(2018) 10 SCC 1",
+    "year": 2018,
+    "legal_doctrine": "Sexual orientation and consensual same-sex intimacy",
+    "key_holding": "The Court read down IPC Section 377 insofar as it criminalized consensual sexual acts between adults in private.",
+    "judgment_url": "https://www.humandignitytrust.org/wp-content/uploads/resources/2018.09.06-Johar-v-India-judgment-Indian-SC.pdf"
+  },
+  {
+    "slug": "nalsa",
+    "case_name": "National Legal Services Authority v. Union of India",
+    "citation": "(2014) 5 SCC 438",
+    "year": 2014,
+    "legal_doctrine": "Transgender rights and self-identified gender",
+    "key_holding": "The Court recognized the right to self-identify one's gender and directed legal recognition and measures to address discrimination.",
+    "judgment_url": "https://clpr.org.in/wp-content/uploads/2024/11/1_NALSA_v_UoI.pdf"
+  },
+  {
+    "slug": "joseph-shine",
+    "case_name": "Joseph Shine v. Union of India",
+    "citation": "(2019) 3 SCC 39",
+    "year": 2018,
+    "legal_doctrine": "Adultery, equality, and autonomy",
+    "key_holding": "The Court struck down IPC Section 497 and the corresponding procedural provision insofar as it applied to adultery prosecutions.",
+    "judgment_url": "https://api.sci.gov.in/supremecourt/2017/32550/32550_2017_Judgement_27-Sep-2018.pdf"
+  },
+  {
+    "slug": "shreya-singhal",
+    "case_name": "Shreya Singhal v. Union of India",
+    "citation": "(2015) 5 SCC 1",
+    "year": 2015,
+    "legal_doctrine": "Online speech, IT Act Section 66A, and intermediary liability",
+    "key_holding": "The Court struck down Section 66A, upheld the Section 69A blocking framework, and read down intermediary liability under Section 79.",
+    "judgment_url": "https://globalfreedomofexpression.columbia.edu/wp-content/uploads/2015/06/Shreya_Singhal_vs_U.O.I_on_24_March_2015.pdf"
+  },
+  {
+    "slug": "anuradha-bhasin",
+    "case_name": "Anuradha Bhasin v. Union of India",
+    "citation": "(2020) 3 SCC 637",
+    "year": 2020,
+    "legal_doctrine": "Internet shutdowns, publication of orders, and proportionality",
+    "key_holding": "The Court held that indefinite internet suspension is impermissible and required publication, proportionality and review of suspension orders.",
+    "judgment_url": "https://api.sci.gov.in/supremecourt/2019/28817/28817_2019_2_1501_19350_Judgement_10-Jan-2020.pdf"
+  },
+  {
+    "slug": "d-k-basu",
+    "case_name": "D.K. Basu v. State of West Bengal",
+    "citation": "(1997) 1 SCC 416",
+    "year": 1996,
+    "legal_doctrine": "Arrest memo, custodial safeguards, and notification of relatives",
+    "key_holding": "The Court prescribed safeguards for arrest and detention, including a memo of arrest and notifying a friend or relative.",
+    "judgment_url": "https://orissahighcourt.nic.in/uploads/vernacular_judgements/lj_judgements/Writ%20Petition%20%28Crl.%29_539_1986_e.pdf"
+  },
+  {
+    "slug": "arnesh-kumar",
+    "case_name": "Arnesh Kumar v. State of Bihar",
+    "citation": "(2014) 8 SCC 273",
+    "year": 2014,
+    "legal_doctrine": "Mechanical arrest, IPC 498A, seven-year offences, and CrPC Sections 41 and 41A",
+    "key_holding": "The Court directed police to assess statutory grounds for arrest and magistrates to scrutinize detention. Section 41A notice applies where arrest is unnecessary.",
+    "judgment_url": "https://aphc.gov.in/docs/imp_judgements/Arnesh%20Kumar%20Vs.%20State%20of%20Bihar.pdf"
+  },
+  {
+    "slug": "lalita-kumari",
+    "case_name": "Lalita Kumari v. Government of Uttar Pradesh",
+    "citation": "(2014) 2 SCC 1",
+    "year": 2013,
+    "legal_doctrine": "Mandatory FIR registration for cognizable offences",
+    "key_holding": "The Court held that police must register an FIR when information discloses a cognizable offence. A limited preliminary inquiry may be appropriate where the information does not itself disclose one.",
+    "judgment_url": "https://www.caseon.in/uploads/cases/pdf/lalita-kumari-vs-govt-of-up-and-ors.pdf"
+  },
+  {
+    "slug": "satender-kumar-antil",
+    "case_name": "Satender Kumar Antil v. Central Bureau of Investigation",
+    "citation": "(2022) 10 SCC 51",
+    "year": 2022,
+    "legal_doctrine": "Bail procedure and compliance with arrest safeguards",
+    "key_holding": "The Court gave guidance on bail by category of offence and on compliance with CrPC Sections 41 and 41A.",
+    "judgment_url": "https://accellaw.in/supreme-court/judgments/2022_10_351_447"
+  },
+  {
+    "slug": "gurbaksh-singh-sibbia",
+    "case_name": "Gurbaksh Singh Sibbia v. State of Punjab",
+    "citation": "(1980) 2 SCC 565",
+    "year": 1980,
+    "legal_doctrine": "Anticipatory bail and judicial discretion",
+    "key_holding": "The Court declined to impose rigid rules on anticipatory bail under CrPC Section 438 and required courts to exercise discretion on the facts.",
+    "judgment_url": "https://www.shadesofknife.in/wp-content/uploads/2018/09/Gurbaksh-Singh-Sibbia-Etc-Vs-State-Of-Punjab-on-9-April-1980.pdf"
+  },
+  {
+    "slug": "sushila-aggarwal",
+    "case_name": "Sushila Aggarwal v. State (NCT of Delhi)",
+    "citation": "(2020) 5 SCC 1",
+    "year": 2020,
+    "legal_doctrine": "Duration of anticipatory bail",
+    "key_holding": "Anticipatory bail need not ordinarily be restricted to a fixed period and can continue until the end of trial, subject to case-specific conditions.",
+    "judgment_url": "https://cdnbbsr.s3waas.gov.in/s3ec0490f1f4972d133619a60c30f3559e/documents/aor_notice_circular/60.pdf"
+  },
+  {
+    "slug": "bhajan-lal",
+    "case_name": "State of Haryana v. Bhajan Lal",
+    "citation": "1992 Supp (1) SCC 335",
+    "year": 1990,
+    "legal_doctrine": "Quashing an FIR or criminal proceedings",
+    "key_holding": "The Court identified illustrative categories for exercising Article 226 or CrPC Section 482 powers to prevent abuse of process or secure justice.",
+    "judgment_url": "https://www.shadesofknife.in/wp-content/uploads/2018/04/State-Of-Haryana-Vs-Ch-Bhajan-Lal-on-21-November-1990.pdf"
+  },
+  {
+    "slug": "bachan-singh",
+    "case_name": "Bachan Singh v. State of Punjab",
+    "citation": "(1980) 2 SCC 684",
+    "year": 1980,
+    "legal_doctrine": "Death penalty constitutionality and rarest of rare sentencing",
+    "key_holding": "The Court upheld capital punishment for murder but confined it to the rarest of rare cases where the alternative is unquestionably foreclosed.",
+    "judgment_url": "https://www.scobserver.in/wp-content/uploads/2025/07/Bachan-Singh-v-State-of-Punjab-1980-landmark-death-penalty-judgement.pdf"
+  },
+  {
+    "slug": "machhi-singh",
+    "case_name": "Machhi Singh v. State of Punjab",
+    "citation": "(1983) 3 SCC 470",
+    "year": 1983,
+    "legal_doctrine": "Application of rarest of rare sentencing",
+    "key_holding": "The Court discussed factors including manner, motive and magnitude of the crime, while requiring consideration of the circumstances of the offender.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/9766.pdf"
+  },
+  {
+    "slug": "vishaka",
+    "case_name": "Vishaka v. State of Rajasthan",
+    "citation": "(1997) 6 SCC 241",
+    "year": 1997,
+    "legal_doctrine": "Workplace sexual harassment and employer duties",
+    "key_holding": "The Court issued enforceable workplace sexual harassment prevention and redress guidelines to operate until legislation was enacted.",
+    "judgment_url": "https://clpr.org.in/wp-content/uploads/2024/12/18.-Vishaka_and_Ors_vs_State_of_Rajasthan_and_Ors_13080519s970198COM805691.pdf"
+  },
+  {
+    "slug": "indra-sawhney",
+    "case_name": "Indra Sawhney v. Union of India",
+    "citation": "1992 Supp (3) SCC 217",
+    "year": 1992,
+    "legal_doctrine": "OBC reservations, creamy layer, and reservation ceiling",
+    "key_holding": "The Court upheld OBC reservation subject to exclusion of the creamy layer and stated that reservation ordinarily should not exceed 50 percent.",
+    "judgment_url": "https://clpr.org.in/wp-content/uploads/2025/04/09._Indra_Sawhney_Ors._v_UOI.pdf"
+  },
+  {
+    "slug": "champakam-dorairajan",
+    "case_name": "State of Madras v. Champakam Dorairajan",
+    "citation": "AIR 1951 SC 226",
+    "year": 1951,
+    "legal_doctrine": "Communal allocation of educational seats and Article 29(2)",
+    "key_holding": "The Court invalidated the communal allocation of seats under the constitutional text then in force. The First Amendment subsequently inserted Article 15(4).",
+    "judgment_url": "https://clpr.org.in/wp-content/uploads/2024/12/1.-State-of-Madras-v.-Champakam-Dorairajan-and-Ors.pdf"
+  },
+  {
+    "slug": "e-p-royappa",
+    "case_name": "E.P. Royappa v. State of Tamil Nadu",
+    "citation": "(1974) 4 SCC 3",
+    "year": 1973,
+    "legal_doctrine": "Article 14 equality and arbitrariness",
+    "key_holding": "The Court described arbitrariness as incompatible with equality and applied that principle to a challenge over a civil servant's transfer.",
+    "judgment_url": "https://www.lawyersclubindia.com/files/681214_20210417155732_article_14_landmark_judgement_07_e_p_royappa_vs_state_of_tamil_nadu.pdf"
+  },
+  {
+    "slug": "ajay-hasia",
+    "case_name": "Ajay Hasia v. Khalid Mujib Sehravardi",
+    "citation": "(1981) 1 SCC 722",
+    "year": 1980,
+    "legal_doctrine": "Article 12 state instrumentality and admissions",
+    "key_holding": "The legal form of a body is not decisive under Article 12. The Court considered governmental control and other indicators in assessing state instrumentality.",
+    "judgment_url": "https://justicevrk.com/wp-content/uploads/2023/01/Ajay-Hassia.pdf"
+  },
+  {
+    "slug": "olga-tellis",
+    "case_name": "Olga Tellis v. Bombay Municipal Corporation",
+    "citation": "(1985) 3 SCC 545",
+    "year": 1985,
+    "legal_doctrine": "Right to livelihood and eviction of pavement dwellers",
+    "key_holding": "The right to livelihood is part of Article 21. Eviction may proceed under lawful, fair procedure, subject to the relief and directions in the case.",
+    "judgment_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year%3D1985/english/S_1985_2_51_99_EN.pdf"
+  },
+  {
+    "slug": "mohini-jain",
+    "case_name": "Mohini Jain v. State of Karnataka",
+    "citation": "(1992) 3 SCC 666",
+    "year": 1992,
+    "legal_doctrine": "Capitation fees and right to education",
+    "key_holding": "The Court linked education to Article 21 and invalidated the challenged capitation-fee scheme. Unni Krishnan later qualified the scope of the right.",
+    "judgment_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year%3D1992/english/1992_3_658_682_EN.pdf"
+  },
+  {
+    "slug": "unni-krishnan",
+    "case_name": "Unni Krishnan v. State of Andhra Pradesh",
+    "citation": "(1993) 1 SCC 645",
+    "year": 1993,
+    "legal_doctrine": "Right to education up to age fourteen",
+    "key_holding": "The Court recognized free education up to age fourteen under Article 21 read with directive principles. T.M.A. Pai later set aside the admissions scheme laid down in this case.",
+    "judgment_url": "https://tnsche.org.in/website/assets/pdf/judgement/2Unnikrishnan_Case_PDF.pdf"
+  },
+  {
+    "slug": "t-m-a-pai",
+    "case_name": "T.M.A. Pai Foundation v. State of Karnataka",
+    "citation": "(2002) 8 SCC 481",
+    "year": 2002,
+    "legal_doctrine": "Private and minority educational institutions",
+    "key_holding": "The Court addressed rights to establish and administer private and minority institutions and permitted regulation consistent with those constitutional rights.",
+    "judgment_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year%3D2002/english/S_2002_3_587_854_EN.pdf"
+  },
+  {
+    "slug": "p-a-inamdar",
+    "case_name": "P.A. Inamdar v. State of Maharashtra",
+    "citation": "(2005) 6 SCC 537",
+    "year": 2005,
+    "legal_doctrine": "Unaided professional college admissions and state quotas",
+    "key_holding": "The Court held that the State could not impose its quota on unaided professional institutions under the constitutional framework considered and required fair, transparent admissions.",
+    "judgment_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year%3D2005/english/S_2005_2_603_685_EN.pdf"
+  },
+  {
+    "slug": "m-c-mehta-oleum",
+    "case_name": "M.C. Mehta v. Union of India (Oleum Gas Leak)",
+    "citation": "(1987) 1 SCC 395",
+    "year": 1986,
+    "legal_doctrine": "Absolute liability for hazardous industries",
+    "key_holding": "Enterprises carrying on hazardous or inherently dangerous activities owe an absolute duty and may be liable for resulting harm without the exceptions to traditional strict liability.",
+    "judgment_url": "https://indian-supreme-court-judgments.s3.amazonaws.com/data/pdf/year%3D1987/english/1987_1_819_845_EN.pdf"
+  },
+  {
+    "slug": "vellore-citizens",
+    "case_name": "Vellore Citizens' Welfare Forum v. Union of India",
+    "citation": "(1996) 5 SCC 647",
+    "year": 1996,
+    "legal_doctrine": "Precautionary principle and polluter pays",
+    "key_holding": "The Court treated the precautionary and polluter pays principles as part of Indian environmental law and directed measures for pollution control and remediation.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/15202.pdf"
+  },
+  {
+    "slug": "subhash-kumar",
+    "case_name": "Subhash Kumar v. State of Bihar",
+    "citation": "(1991) 1 SCC 598",
+    "year": 1991,
+    "legal_doctrine": "Clean water and air under Article 21",
+    "key_holding": "The Court recognized enjoyment of pollution-free water and air under Article 21 but dismissed the petition as pursuing a private interest.",
+    "judgment_url": "https://www.globalhealthrights.org/wp-content/uploads/2013/10/Kumar-India-1991.pdf"
+  },
+  {
+    "slug": "common-cause-living-will",
+    "case_name": "Common Cause v. Union of India",
+    "citation": "(2018) 5 SCC 1",
+    "year": 2018,
+    "legal_doctrine": "Living wills, advance directives, and end-of-life dignity",
+    "key_holding": "The Court recognized advance directives and withdrawal of life-sustaining treatment subject to safeguards. A later order modified the original procedure.",
+    "judgment_url": "https://gujarathighcourt.nic.in/hccms/sites/default/files/scgujaratijudgments/eng/SC%20WP%20%28C%29%20215%20of%202005.pdf"
+  },
+  {
+    "slug": "aruna-shanbaug",
+    "case_name": "Aruna Ramachandra Shanbaug v. Union of India",
+    "citation": "(2011) 4 SCC 454",
+    "year": 2011,
+    "legal_doctrine": "Historical safeguards for withdrawal of life support",
+    "key_holding": "The Court declined relief in the case while setting out safeguards for withdrawal of life support. Common Cause later established a revised framework.",
+    "judgment_url": "https://home.rajasthan.gov.in/content/dam/homeportal/pts-kherwara/pdf/Legal%20Updates%20%26%20Resource%20center/Aruna%20Ramchandra.pdf"
+  },
+  {
+    "slug": "selvi",
+    "case_name": "Selvi v. State of Karnataka",
+    "citation": "(2010) 7 SCC 263",
+    "year": 2010,
+    "legal_doctrine": "Involuntary narcoanalysis, polygraph testing, and self-incrimination",
+    "key_holding": "The Court held that involuntary administration of narcoanalysis, polygraph and brain-mapping tests violates protections under Articles 20(3) and 21.",
+    "judgment_url": "https://www.lawyersclubindia.com/files/40_40_narco_analysis_test_sc_judgment.pdf"
+  },
+  {
+    "slug": "nandini-satpathy",
+    "case_name": "Nandini Satpathy v. P.L. Dani",
+    "citation": "(1978) 2 SCC 424",
+    "year": 1978,
+    "legal_doctrine": "Right against self-incrimination during police questioning",
+    "key_holding": "The Court held that the right against compelled self-incrimination extends to police interrogation and protects against answers with an incriminating tendency.",
+    "judgment_url": "https://gujarathighcourt.nic.in/hccms/sites/default/files/scgujaratijudgments/eng/Supreme_Court_Civil_Appeal_No_315_1978_English.pdf"
+  },
+  {
+    "slug": "sunil-batra",
+    "case_name": "Sunil Batra v. Delhi Administration",
+    "citation": "(1978) 4 SCC 494",
+    "year": 1978,
+    "legal_doctrine": "Prisoners' rights, solitary confinement, and fetters",
+    "key_holding": "The Court limited the prison administration's power to impose solitary confinement and bar fetters and recognized continuing constitutional protection for prisoners.",
+    "judgment_url": "https://api.sci.gov.in/judgment/judis/5022.pdf"
+  },
+  {
+    "slug": "francis-coralie-mullin",
+    "case_name": "Francis Coralie Mullin v. Administrator, Union Territory of Delhi",
+    "citation": "(1981) 1 SCC 608",
+    "year": 1981,
+    "legal_doctrine": "Dignity under Article 21 and detainee interviews",
+    "key_holding": "The Court held that the right to life includes living with human dignity and rejected unreasonable restrictions on a detainee's access to family and legal advisers.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/4596.pdf"
+  },
+  {
+    "slug": "bijoe-emmanuel",
+    "case_name": "Bijoe Emmanuel v. State of Kerala",
+    "citation": "(1986) 3 SCC 615",
+    "year": 1986,
+    "legal_doctrine": "Freedom of conscience and the national anthem",
+    "key_holding": "The Court protected students who stood respectfully for the national anthem but declined to sing on grounds of genuine religious conscience.",
+    "judgment_url": "https://legal-wires.com/content/files/2025/01/Bijoe-Emmanuel-v.-State-of-Kerala.pdf"
+  },
+  {
+    "slug": "romesh-thappar",
+    "case_name": "Romesh Thappar v. State of Madras",
+    "citation": "AIR 1950 SC 124",
+    "year": 1950,
+    "legal_doctrine": "Press circulation and freedom of speech",
+    "key_holding": "The Court invalidated a ban on circulation of a journal under the freedom of speech protections as originally enacted.",
+    "judgment_url": "https://aud.delhi.gov.in/sites/default/files/2024-01/slgr-readings/romesh_thapar_v._state_of_madras.pdf"
+  },
+  {
+    "slug": "bennett-coleman",
+    "case_name": "Bennett Coleman & Co. v. Union of India",
+    "citation": "(1972) 2 SCC 788",
+    "year": 1972,
+    "legal_doctrine": "Freedom of the press and the newsprint policy",
+    "key_holding": "The Court invalidated newsprint policy restrictions whose direct effect was to limit newspaper pages and growth.",
+    "judgment_url": "https://legal-wires.com/content/files/2024/12/Bennett-Coleman---Co.-v.-Union-of-India-1.pdf"
+  },
+  {
+    "slug": "sakal-papers",
+    "case_name": "Sakal Papers (P) Ltd. v. Union of India",
+    "citation": "AIR 1962 SC 305",
+    "year": 1961,
+    "legal_doctrine": "Press freedom and newspaper price-page controls",
+    "key_holding": "The Court struck down price-page controls that restricted newspaper pages and circulation under Article 19(1)(a).",
+    "judgment_url": "https://globalfreedomofexpression.columbia.edu/wp-content/uploads/2015/02/Sakal-Papers-P-Ltd.-v.-The-Union-of-India.pdf"
+  },
+  {
+    "slug": "davinder-singh",
+    "case_name": "State of Punjab v. Davinder Singh",
+    "citation": "2024 INSC 562",
+    "year": 2024,
+    "legal_doctrine": "Scheduled Caste sub-classification for reservations",
+    "key_holding": "The seven-judge bench held that States may sub-classify Scheduled Castes for reservation benefits subject to constitutional limits and an evidentiary basis.",
+    "judgment_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year%3D2024/english/2024_8_1321_1672_EN.pdf"
+  },
+  {
+    "slug": "shayara-bano",
+    "case_name": "Shayara Bano v. Union of India",
+    "citation": "(2017) 9 SCC 1",
+    "year": 2017,
+    "legal_doctrine": "Instant triple talaq",
+    "key_holding": "A majority, using different reasoning, set aside the practice of instant and irrevocable triple talaq.",
+    "judgment_url": "https://taxguru.in/wp-content/uploads/2017/08/Shayara-Bano-Vs-Union-of-India-and-others-Supreme-Court-of-India.pdf"
+  },
+  {
+    "slug": "vineeta-sharma",
+    "case_name": "Vineeta Sharma v. Rakesh Sharma",
+    "citation": "(2020) 9 SCC 1",
+    "year": 2020,
+    "legal_doctrine": "Hindu succession and daughters' coparcenary rights",
+    "key_holding": "The Court held that daughters are coparceners by birth under amended Section 6 and that the father need not have been alive when the amendment commenced.",
+    "judgment_url": "https://api.sci.gov.in/supremecourt/2018/32601/32601_2018_33_1501_23387_Judgement_11-Aug-2020.pdf"
+  },
+  {
+    "slug": "danial-latifi",
+    "case_name": "Danial Latifi v. Union of India",
+    "citation": "(2001) 7 SCC 740",
+    "year": 2001,
+    "legal_doctrine": "Divorced Muslim women's fair provision and maintenance",
+    "key_holding": "The Court upheld the 1986 Act by reading it to require reasonable and fair provision for the divorced woman's future, to be made within the iddat period.",
+    "judgment_url": "https://gujarathighcourt.nic.in/hccms/sites/default/files/scgujaratijudgments/eng/SC_WP%28C%29_868_Of_1986.pdf"
+  },
+  {
+    "slug": "shah-bano",
+    "case_name": "Mohd. Ahmed Khan v. Shah Bano Begum",
+    "citation": "(1985) 2 SCC 556",
+    "year": 1985,
+    "legal_doctrine": "Maintenance under CrPC Section 125",
+    "key_holding": "The Court held that Section 125 applied to a divorced Muslim woman who could not maintain herself, subject to the provision's conditions.",
+    "judgment_url": "https://clpr.org.in/wp-content/uploads/2024/12/39.-Mohd_Ahmed_Khan_vs_Shah_Bano_Begum_and_Ors_2304198s850194COM198087.pdf"
+  },
+  {
+    "slug": "lic-cerc",
+    "case_name": "LIC of India v. Consumer Education and Research Centre",
+    "citation": "(1995) 5 SCC 482",
+    "year": 1995,
+    "legal_doctrine": "Fairness in public insurance contracts",
+    "key_holding": "The Court subjected conditions imposed by a public insurer to constitutional review for arbitrariness and invalidated the challenged eligibility restriction.",
+    "judgment_url": "https://api.sci.gov.in/jonew/judis/10927.pdf"
+  }
+]

@@ -38,6 +38,7 @@ class Config:
     # Search configuration
     SEARCH_MAX_RESULTS = int(os.environ.get('SEARCH_MAX_RESULTS', '5'))
     SEARCH_TIMEOUT = int(os.environ.get('SEARCH_TIMEOUT', '30'))
+    ENABLE_PRECEDENT_GROUNDING = os.environ.get('ENABLE_PRECEDENT_GROUNDING', 'true').lower() == 'true'
     
     # Memory configuration
     CONVERSATION_MEMORY_SIZE = int(os.environ.get('CONVERSATION_MEMORY_SIZE', '10'))
