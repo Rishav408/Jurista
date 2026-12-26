@@ -52,9 +52,18 @@ def _fetch(path: str, params: dict | None = None) -> bytes:
 
 
 @lru_cache(maxsize=1)
-def _robots(hour: int) -> RobotFileParser:
+def _robots(hour: int) -> RobotFileParser | None:
     rules = RobotFileParser()
-    rules.parse(_fetch("/robots.txt").decode("utf-8").splitlines())
+    try:
+        rules.parse(_fetch("/robots.txt").decode("utf-8").splitlines())
+    except requests.HTTPError as error:
+        response = error.response
+        if response is None or response.status_code not in {403, 404, 410}:
+            raise
+        # RFC 9309 §2.3.1.3 treats an unavailable robots resource separately.
+        # Use the public search index only and avoid fetching any document pages.
+        logger.warning("Indian Kanoon crawler rules unavailable (HTTP %s)", response.status_code)
+        return None
     return rules
 
 
@@ -174,28 +183,34 @@ def _indexed_judgments(search_text: str, query: str, terms: set[str], limit: int
                 continue
             title = " ".join((result.get("title") or "").split())
             snippet = " ".join((result.get("body") or "").split())
-            if not title or not snippet:
-                continue
-            identity = f"{title} {snippet[:450]}"
-            year = INDEXED_YEAR.search(identity)
-            court = INDEXED_COURT.search(identity)
-            if not year or not court or "daily orders" in identity.lower():
-                continue
-            if not matches_case_scope(query, court[0], int(year[1]), title, snippet):
-                continue
-            if not CASE_CITATION.search(query) and len(case_terms(identity) & terms) < min(len(terms), 2):
-                continue
-            title = re.sub(r"\s+(?:on \d{1,2}(?: [A-Z][a-z]+,? \d{4})?\s*\.{0,3}|[-|] Indian Kanoon)$", "", title)
             url = f"{BASE_URL}/doc/{match[1]}/"
-            judgments[url] = {
-                "title": title, "url": url, "indexed": True,
-                "description": f"{court[0]}, {year[1]}\nIndexed excerpt from Indian Kanoon: {snippet[:900]}",
-            }
+            source = _indexed_source(title, snippet, url, query, terms)
+            if source:
+                judgments[url] = source
             if len(judgments) == limit:
                 break
         if judgments:
             return list(judgments.values())
     return []
+
+
+def _indexed_source(title: str, snippet: str, url: str, query: str, terms: set[str]) -> dict | None:
+    if not title or not snippet:
+        return None
+    identity = f"{title} {snippet[:450]}"
+    year = INDEXED_YEAR.search(identity)
+    court = INDEXED_COURT.search(identity)
+    if not year or not court or "daily orders" in identity.lower():
+        return None
+    if not matches_case_scope(query, court[0], int(year[1]), title, snippet):
+        return None
+    if not CASE_CITATION.search(query) and len(case_terms(identity) & terms) < min(len(terms), 2):
+        return None
+    title = re.sub(r"\s+(?:on \d{1,2}(?: [A-Z][a-z]+,? \d{4})?\s*\.{0,3}|[-|] Indian Kanoon)$", "", title)
+    return {
+        "title": title, "url": url, "indexed": True,
+        "description": f"{court[0]}, {year[1]}\nIndexed excerpt from Indian Kanoon: {snippet[:900]}",
+    }
 
 
 def search_judgments(query: str) -> list[dict]:
@@ -224,7 +239,7 @@ def search_judgments(query: str) -> list[dict]:
     stage = "robots.txt"
     try:
         rules = _robots(int(monotonic() // 3600))
-        if not rules.can_fetch(USER_AGENT, BASE_URL + "/search/"):
+        if rules is not None and not rules.can_fetch(USER_AGENT, BASE_URL + "/search/"):
             return _indexed_judgments(search_text, query, terms, limit)
         stage = "search"
         page = BeautifulSoup(
@@ -238,14 +253,28 @@ def search_judgments(query: str) -> list[dict]:
         return _indexed_judgments(search_text, query, terms, limit)
 
     candidates = {}
+    summaries = {}
     for result in page.select(".result"):
         for link in result.select("a[href]"):
             match = DOCUMENT_PATH.fullmatch(link["href"])
             if match:
                 path = f"/doc/{match[1]}/"
-                if rules.can_fetch(USER_AGENT, BASE_URL + path):
+                if rules is None:
+                    court = result.select_one(".docsource")
+                    excerpt = result.select_one(".headline")
+                    if court and excerpt:
+                        title = link.get_text(" ", strip=True)
+                        snippet = f"{court.get_text(' ', strip=True)} {excerpt.get_text(' ', strip=True)}"
+                        source = _indexed_source(title, snippet, BASE_URL + path, query, terms)
+                        if source:
+                            summaries[path] = source
+                elif rules.can_fetch(USER_AGENT, BASE_URL + path):
                     candidates[path] = None
                 break
+        if len(summaries) == limit:
+            break
+    if summaries:
+        return list(summaries.values())
     judgments = []
     for path in list(candidates)[:4]:
         try:

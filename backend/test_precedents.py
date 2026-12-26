@@ -1,6 +1,6 @@
 import os
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import requests
 
@@ -44,10 +44,34 @@ class PrecedentTests(unittest.TestCase):
         self.assertEqual([source["url"] for source in sources], ["https://indiankanoon.org/doc/172105947/"])
         self.assertTrue(sources[0]["indexed"])
         self.assertIn("Indexed excerpt from Indian Kanoon", sources[0]["description"])
-        fetch.assert_called_once_with("/robots.txt")
+        self.assertEqual(fetch.call_args_list, [
+            call("/robots.txt"),
+            call("/search/", {"formInput": '"Arjun Panditrao Khotkar" doctypes:judgments'}),
+        ])
         index.return_value.text.assert_called_once_with(
             'site:indiankanoon.org "Arjun Panditrao Khotkar"', backend="yahoo", max_results=6,
         )
+
+    @patch("indian_kanoon.DDGS")
+    @patch("indian_kanoon._fetch")
+    def test_public_search_with_unavailable_robots_reads_search_results_only(self, fetch, index):
+        _robots.cache_clear()
+        self.addCleanup(_robots.cache_clear)
+        fetch.side_effect = [
+            requests.HTTPError(response=Mock(status_code=403)),
+            b"""<div class="result">
+                <a href="/docfragment/172105947/?formInput=Arjun">
+                  Arjun Panditrao Khotkar vs Kailash Kushanrao Gorantyal on 14 July, 2020
+                </a>
+                <div class="headline">Equivalent citations: AIR 2020 SUPREME COURT 4908</div>
+                <span class="docsource">Supreme Court of India</span>
+            </div>""",
+        ]
+        sources = search_judgments("Summarize the judgment in Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal.")
+        self.assertEqual([source["url"] for source in sources], ["https://indiankanoon.org/doc/172105947/"])
+        self.assertTrue(sources[0]["indexed"])
+        self.assertEqual(fetch.call_count, 2)
+        index.assert_not_called()
 
     @patch.object(Config, "INDIAN_KANOON_API_TOKEN", "test-token")
     @patch("indian_kanoon._fetch")
