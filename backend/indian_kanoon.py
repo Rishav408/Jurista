@@ -11,10 +11,12 @@ from bs4 import BeautifulSoup
 from ddgs import DDGS
 import requests
 
+from config import Config
 from precedents import CASE_CITATION, VERSUS, case_terms, matches_case_scope
 
 logger = logging.getLogger(__name__)
 BASE_URL = "https://indiankanoon.org"
+API_URL = "https://api.indiankanoon.org"
 USER_AGENT = "Jurista"
 DOCUMENT_PATH = re.compile(r"/(?:doc|docfragment)/([1-9][0-9]{0,19})/(?:\?[^\s]*)?")
 DECISION_YEAR = re.compile(r"\bon \d{1,2} [A-Za-z]+,? ((?:19|20)\d{2})\s*$", re.IGNORECASE)
@@ -67,16 +69,22 @@ def _judgment(path: str, query: str, terms: set[str]) -> dict | None:
         return None
     title = heading.get_text(" ", strip=True)
     court = court_heading.get_text(" ", strip=True)
+    citations = judgment.select_one(".doc_citations")
+    citation = citations.get_text(" ", strip=True) if citations else ""
+    blocks = judgment.find_all(["p", "pre", "blockquote"], recursive=False)
+    return _case_source(path, query, terms, title, court, citation, blocks)
+
+
+def _case_source(path: str, query: str, terms: set[str], title: str, court: str,
+                 citation: str, blocks: list) -> dict | None:
     year = DECISION_YEAR.search(title)
     if not year or not re.search(r"\b(?:supreme court|high court)\b", court, re.IGNORECASE):
         return None
-    citations = judgment.select_one(".doc_citations")
-    citation = citations.get_text(" ", strip=True) if citations else ""
     if not matches_case_scope(query, court, int(year[1]), title, citation):
         return None
 
     passages = []
-    for block in judgment.find_all(["p", "pre", "blockquote"], recursive=False):
+    for block in blocks:
         paragraphs = re.split(r"\n\s*\n", block.get_text(" ", strip=True))
         for paragraph in paragraphs:
             text = " ".join(paragraph.split())
@@ -99,10 +107,54 @@ def _judgment(path: str, query: str, terms: set[str]) -> dict | None:
     }
 
 
+def _api_post(path: str, params: dict | None = None) -> dict:
+    response = requests.post(
+        API_URL + path, params=params, headers={
+            "Authorization": f"Token {Config.INDIAN_KANOON_API_TOKEN}", "Accept": "application/json",
+        }, timeout=FETCH_TIMEOUT, allow_redirects=False,
+    )
+    response.raise_for_status()
+    if response.status_code != 200:
+        raise ValueError("Unexpected Indian Kanoon API response")
+    return response.json()
+
+
+def _api_judgments(search_text: str, query: str, terms: set[str], limit: int) -> list[dict]:
+    judgments = []
+    try:
+        results = _api_post("/search/", {"formInput": search_text, "pagenum": 0}).get("docs", [])
+        for result in results[:4]:
+            identifier = str(result.get("tid", ""))
+            if not re.fullmatch(r"[1-9][0-9]{0,19}", identifier):
+                continue
+            title = BeautifulSoup(result.get("title") or "", "lxml").get_text(" ", strip=True)
+            court = BeautifulSoup(result.get("docsource") or "", "lxml").get_text(" ", strip=True)
+            year = DECISION_YEAR.search(title)
+            if not year or not re.search(r"\b(?:supreme court|high court)\b", court, re.IGNORECASE):
+                continue
+            if not CASE_CITATION.search(query) and not matches_case_scope(query, court, int(year[1]), title, ""):
+                continue
+            path = f"/doc/{identifier}/"
+            data = _api_post(path)
+            page = BeautifulSoup(data.get("doc") or "", "lxml")
+            citations = page.select_one(".doc_citations")
+            citation = citations.get_text(" ", strip=True) if citations else ""
+            evidence = _case_source(path, query, terms, title, court, citation, page.find_all(["p", "pre", "blockquote"]))
+            if evidence:
+                judgments.append(evidence)
+                if len(judgments) == limit:
+                    break
+    except (requests.RequestException, ValueError, TypeError, AttributeError) as error:
+        response = getattr(error, "response", None)
+        status = f"HTTP {response.status_code}" if response is not None else type(error).__name__
+        logger.warning("Indian Kanoon API unavailable (%s)", status)
+    return judgments
+
+
 def _indexed_judgments(search_text: str, query: str, terms: set[str], limit: int) -> list[dict]:
     """Discover direct documents in a search index if Indian Kanoon cannot be read."""
     client = DDGS(timeout=5)
-    for backend in ("google", "bing", "duckduckgo"):
+    for backend in ("yahoo", "startpage", "duckduckgo"):
         try:
             results = client.text(f"site:indiankanoon.org {search_text}", backend=backend, max_results=6)
         except Exception as error:
@@ -162,20 +214,27 @@ def search_judgments(query: str) -> list[dict]:
     if not search_text:
         return []
     limit = 1 if reference or len(parties) == 2 else 2
+    court_query = query.lower()
+    filters = "supremecourt" if "supreme court" in court_query and "high court" not in court_query else "judgments"
+    form_input = f"{search_text} doctypes:{filters}"
+    if Config.INDIAN_KANOON_API_TOKEN:
+        judgments = _api_judgments(form_input, query, terms, limit)
+        if judgments:
+            return judgments
+    stage = "robots.txt"
     try:
         rules = _robots(int(monotonic() // 3600))
         if not rules.can_fetch(USER_AGENT, BASE_URL + "/search/"):
             return _indexed_judgments(search_text, query, terms, limit)
-        court_query = query.lower()
-        filters = "supremecourt" if "supreme court" in court_query and "high court" not in court_query else "judgments"
+        stage = "search"
         page = BeautifulSoup(
-            _fetch("/search/", {"formInput": f"{search_text} doctypes:{filters}"}),
+            _fetch("/search/", {"formInput": form_input}),
             "lxml", from_encoding="utf-8",
         )
     except (requests.RequestException, ValueError) as error:
         response = getattr(error, "response", None)
         status = f"HTTP {response.status_code}" if response is not None else type(error).__name__
-        logger.warning("Indian Kanoon public search unavailable (%s)", status)
+        logger.warning("Indian Kanoon public %s unavailable (%s)", stage, status)
         return _indexed_judgments(search_text, query, terms, limit)
 
     candidates = {}

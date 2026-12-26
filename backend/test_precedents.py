@@ -4,6 +4,7 @@ from unittest.mock import Mock, patch
 
 import requests
 
+from config import Config
 from indian_kanoon import _robots, search_judgments
 from precedents import lookup_precedents
 from seed_precedents import load_catalog, publish_catalog
@@ -45,8 +46,31 @@ class PrecedentTests(unittest.TestCase):
         self.assertIn("Indexed excerpt from Indian Kanoon", sources[0]["description"])
         fetch.assert_called_once_with("/robots.txt")
         index.return_value.text.assert_called_once_with(
-            'site:indiankanoon.org "Arjun Panditrao Khotkar"', backend="google", max_results=6,
+            'site:indiankanoon.org "Arjun Panditrao Khotkar"', backend="yahoo", max_results=6,
         )
+
+    @patch.object(Config, "INDIAN_KANOON_API_TOKEN", "test-token")
+    @patch("indian_kanoon._fetch")
+    @patch("indian_kanoon.requests.post")
+    def test_official_kanoon_api_returns_the_direct_judgment(self, post, public_fetch):
+        title = "Arjun Panditrao Khotkar vs Kailash Kushanrao Gorantyal on 14 July, 2020"
+        search = Mock(status_code=200)
+        search.json.return_value = {
+            "docs": [{"tid": 172105947, "title": title, "docsource": "Supreme Court of India"}],
+        }
+        judgment = Mock(status_code=200)
+        judgment.json.return_value = {
+            "doc": "<p>The certificate required by Section 65B is a condition of admissibility "
+                   "for the electronic evidence under consideration.</p>",
+        }
+        post.side_effect = [search, judgment]
+        sources = search_judgments("Summarize the judgment in Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal.")
+        self.assertEqual([source["url"] for source in sources], ["https://indiankanoon.org/doc/172105947/"])
+        self.assertIn("condition of admissibility", sources[0]["description"])
+        self.assertEqual(post.call_args_list[0].args, ("https://api.indiankanoon.org/search/",))
+        self.assertEqual(post.call_args_list[1].args, ("https://api.indiankanoon.org/doc/172105947/",))
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Token test-token")
+        public_fetch.assert_not_called()
 
     def test_catalog_contains_direct_judgment_links(self):
         rows = load_catalog()

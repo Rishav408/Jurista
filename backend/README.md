@@ -60,6 +60,8 @@ The seeder upserts by case slug in one request. The stored summaries describe th
 
 Intelligent and forced-search chat look up case-law requests in Supabase first. The lookup uses the case name, citation, or topic and can use semantic matching. If the catalog has no relevant case, chat searches Indian Kanoon and reads the full judgment page when available. If direct access fails, chat can use indexed Indian Kanoon results to identify relevant judgments and state any limits on verifying their holdings. The answer and its source chips use the direct judgment URL. The same flow runs for saved chat. Set `ENABLE_PRECEDENT_GROUNDING=false` to disable it.
 
+Set the server-only `INDIAN_KANOON_API_TOKEN` to use the provider's authenticated search and document endpoints ahead of public search. API calls use the token's Indian Kanoon account credits. [Indian Kanoon API pricing](https://api.indiankanoon.org/pricing/)
+
 ### Reviewed FAQ cache
 
 From `backend/`, set the Gemini and server-side Supabase credentials, then run `python seed_faq_cache.py --expires-on YYYY-MM-DD` with a future UTC review date.
