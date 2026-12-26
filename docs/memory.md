@@ -22,6 +22,7 @@ The guest workspace stays separate from the account workspace. Signing in does n
 | `jurista_chat_threads` | Thread ID, owner, title, revision, and timestamps. Owners can read, rename, and delete their threads under row-level security. |
 | `jurista_chat_messages` | Ordered user and assistant messages, turn IDs, and response metadata. Owners can read messages under row-level security. The chat service writes completed turns. Thread deletion cascades to the messages. |
 | `jurista_faq_cache` | Reviewed public answers, official citations, vectors, model and catalog version, and expiry. Separate service-only access. |
+| `landmark_precedents` | Reviewed public judgments with citations, direct judgment URLs, holdings, and vectors. The backend searches the catalog through a server-only RPC. |
 
 Temporary extracted document context is available for the current request and remains outside the stored turn fields. The actual user prompt and assistant reply may contain quotations. Supabase server credentials stay in the backend. Browser code uses a publishable or legacy anon key and a Supabase user access token.
 

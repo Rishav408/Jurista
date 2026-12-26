@@ -3,7 +3,7 @@
 **Document:** `docs/features.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status** Production baseline and Priorities 1 and 2 are live.
+**Status** The production baseline, Priorities 1 and 2, and the Priority 3 landmark catalog are live. The authenticated Indian Kanoon check is pending.
 
 **Primary References:** `docs/prd.md`, `frontend/src/components/chat/`, `backend/routes.py`  
 
@@ -24,7 +24,7 @@
 | **FEAT-09** | Backend Health Heartbeat | Full-stack | **Production** | `useConnection.js`, `main.py (/health)` |
 | **FEAT-10** | Reviewed FAQ Cache | Backend | **Production (P1)** | `faq_cache.py`, Supabase `pgvector` |
 | **FEAT-11** | Single-Pass Multi-Perspective Reasoning | Backend | **Production (P2)** | `gemini_chain.py`, `intelligent_search.py` |
-| **FEAT-12** | Indian Kanoon Precedents | Backend | *Planned (P3)* | `search_tool.py`, `pgvector` |
+| **FEAT-12** | Court Precedent Lookup | Full-stack | **Catalog live (P3)** · Indian Kanoon verification pending | `precedents.py`, `indian_kanoon.py`, Supabase `pgvector` |
 | **FEAT-13** | Legal Knowledge Graph | Backend | *Planned (P4)* | Relational Graph traversal engine |
 | **FEAT-14** | Account Sign-in and Saved History | Full-stack | **Production (P1)** | Supabase Auth, `useCloudThreads.js`, `/api/chat/saved` |
 
@@ -92,6 +92,10 @@ Eligible standalone first-turn questions about Articles 14 and 21 can reuse cura
 ### FEAT-11 · Single-pass multi-perspective reasoning
 
 Eligible disputes receive a direct answer, the relevant positions, and a synthesis that describes how the facts could change the outcome. For search-backed questions, retrieval precedes the single final generation. Signed-in turns preserve the resulting source links. [Priority 2 release and coverage](priority_2_judicial_multi_perspective_reasoning.md)
+
+### FEAT-12 · Court precedent lookup
+
+Chat can retrieve 56 reviewed Supreme Court judgments by case name, citation, or topic. The answer and source chips link directly to the judgment. The authenticated Indian Kanoon fallback is deployed and awaits API approval and live verification. [Priority 3 checkpoint](priority_3_court_jurisprudence_and_kanoon.md)
 
 ### FEAT-14: Account Sign-in and Saved History
 

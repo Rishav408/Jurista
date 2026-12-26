@@ -49,6 +49,8 @@ Apply [`001_faq_cache.sql`](migrations/001_faq_cache.sql) and [`002_persistent_c
 
 Apply [`003_landmark_precedents.sql`](migrations/003_landmark_precedents.sql) after the earlier migrations. From `backend/`, use the configured Supabase server key and Gemini key to publish the [curated catalog](fixtures/landmark_precedents.json).
 
+Production already has migration 003 and the 56 seeded judgments. The Supabase lookup and direct judgment links were verified in live chat. Indian Kanoon public search returned HTTP 403 from Render, and the indexed fallback found no usable result. The non-commercial API application is under review. [Priority 3 checkpoint](../docs/priority_3_court_jurisprudence_and_kanoon.md)
+
 ```powershell
 python seed_precedents.py --dry-run
 python seed_precedents.py
@@ -60,7 +62,7 @@ The seeder upserts by case slug in one request. The stored summaries describe th
 
 Intelligent and forced-search chat look up case-law requests in Supabase first. The lookup uses the case name, citation, or topic and can use semantic matching. If the catalog has no relevant case, chat searches Indian Kanoon and reads the full judgment page when available. If direct access fails, chat can use indexed Indian Kanoon results to identify relevant judgments and state any limits on verifying their holdings. The answer and its source chips use the direct judgment URL. The same flow runs for saved chat. Set `ENABLE_PRECEDENT_GROUNDING=false` to disable it.
 
-Set the server-only `INDIAN_KANOON_API_TOKEN` to use the provider's authenticated search and document endpoints ahead of public search. API calls use the token's Indian Kanoon account credits. [Indian Kanoon API pricing](https://api.indiankanoon.org/pricing/)
+After approval, set the server-only `INDIAN_KANOON_API_TOKEN` in Render, select **Save and deploy**, and run the [Priority 3 live checks](../docs/demonstration_flow.md#verify-priority-3). The token enables authenticated search and document endpoints ahead of public search. Calls use the account's Indian Kanoon credits. [Indian Kanoon API pricing](https://api.indiankanoon.org/pricing/)
 
 ### Reviewed FAQ cache
 

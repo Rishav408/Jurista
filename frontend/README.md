@@ -30,9 +30,13 @@ Vite injects `VITE_*` values into the browser bundle at build time. Keep server 
 - `useThreads` manages guest threads in browser storage and migrates the legacy `nyaya_*` keys.
 - `useAuth` tracks the Supabase session. `useCloudThreads` loads account-owned threads and messages from Supabase. A user switch remounts the workspace, and signing out returns to the guest history.
 - `useChat` chooses the authenticated saved-chat API for account turns or the existing guest chat paths. The composer supports extracted document context and optional live search.
-- The UI renders response Markdown and citation links using `MessageBubble` and `SourceChips`. Reviewed FAQ hits use the same message layout.
+- `MessageBubble` renders answers and inline judgment links. `SourceChips` shows the corresponding sources for guest and saved replies. Live chat has verified direct links from the reviewed judgment catalog. The authenticated Indian Kanoon check is pending. [Priority 3 checkpoint](../docs/priority_3_court_jurisprudence_and_kanoon.md)
 
 [API contracts](../backend/README.md#api-reference) · [Storage details](../docs/memory.md)
+
+## Frontend handoff
+
+The next discussion will cover the landing page and chat workspace. See the [frontend discussion brief](../docs/IDE_Context.md#frontend-discussion) for the product capabilities to surface and the existing behavior to preserve.
 
 ## Build and deploy
 

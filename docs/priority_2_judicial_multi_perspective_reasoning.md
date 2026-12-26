@@ -63,7 +63,7 @@ Use the criminal-law framing of state or prosecution and defense where it fits. 
 | Automatic or forced search | Feed available evidence into the reasoning prompt and preserve existing source links and search metadata. Basic search behavior remains part of the route contract. |
 | Follow-up in a signed-in thread | Generate from the owner-authorized saved context and persist the final response using the existing turn transaction. |
 
-The initial release uses the current Markdown renderer and source chips. Landmark-case indexing, citation retrieval from Indian Kanoon, and the knowledge graph stay on the Priority 3 and 4 roadmaps.
+The Priority 2 release uses the current Markdown renderer and source chips. The [Priority 3 checkpoint](priority_3_court_jurisprudence_and_kanoon.md) records the subsequent landmark catalog release and the pending authenticated Indian Kanoon verification. The knowledge graph remains on the Priority 4 roadmap.
 
 ## Answer contract
 

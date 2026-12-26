@@ -14,12 +14,13 @@
 | Document parsing | PyPDF2, python-docx, text parsing | Extract text from supported uploads before sending context to chat. |
 | Auth and history | Supabase Auth, PostgreSQL, row-level security | Browser sign-in, owned cloud threads and messages, and scoped database access. |
 | Reviewed FAQ matching | Gemini Embedding 2 REST API, 768-dimensional `pgvector` cosine comparison | Same-topic paraphrase matching for the curated FAQ catalog. Exact matches skip embedding. |
+| Court precedents | Supabase PostgreSQL full-text search and `pgvector`, with the Indian Kanoon API adapter deployed on Render | Retrieve reviewed landmark judgments and direct links. The authenticated fallback awaits API approval and production verification. |
 | Hosting | Firebase Hosting and Render | Serve static frontend assets and the Flask service. |
 
 The [backend requirements](../backend/requirements.txt) and [frontend package manifest](../frontend/package.json) specify dependencies. Use the matching lockfile for your frontend package manager. Flask calls the Supabase Data API through `requests`. The frontend uses the Supabase JavaScript SDK with a public key.
 
 ## Planned work
 
-The deployed Priority 2 path uses Gemini and LangChain for one final generation per eligible response. Automatic search classification and retrieval are counted separately. A precedent index and a graph engine remain future design choices for Priorities 3 and 4.
+The deployed Priority 2 path uses Gemini and LangChain for one final generation per eligible response. Automatic search classification and retrieval are counted separately. The Priority 3 precedent index is deployed. The Priority 4 graph engine remains planned.
 
-[Priority 2 release](priority_2_judicial_multi_perspective_reasoning.md) · [Roadmap](tasks.md)
+[Priority 2 release](priority_2_judicial_multi_perspective_reasoning.md) · [Priority 3 checkpoint](priority_3_court_jurisprudence_and_kanoon.md) · [Roadmap](tasks.md)

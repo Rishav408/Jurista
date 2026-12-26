@@ -1,6 +1,6 @@
 # Jurista architecture
 
-[Public README](../README.md) · [Memory and access control](memory.md) · [Priority 1 release](priority_1_semantic_caching_and_storage.md) · [Priority 2 release](priority_2_judicial_multi_perspective_reasoning.md)
+[Public README](../README.md) · [Memory and access control](memory.md) · [Priority 1 release](priority_1_semantic_caching_and_storage.md) · [Priority 2 release](priority_2_judicial_multi_perspective_reasoning.md) · [Priority 3 checkpoint](priority_3_court_jurisprudence_and_kanoon.md)
 
 ## Deployed system
 
@@ -10,13 +10,14 @@ flowchart LR
     Browser -->|REST chat and uploads| Flask["Flask API on Render"]
     Browser <-->|Sign-in and owner-scoped thread access| Auth["Supabase Auth and PostgreSQL"]
     Flask <-->|Owner-scoped context and server-only turn writes| Auth
-    Flask <-->|Reviewed FAQ lookup| Vector["Supabase pgvector"]
+    Flask <-->|Reviewed FAQ and landmark judgment lookup| Vector["Supabase pgvector"]
     Flask -->|Answer generation or eligible paraphrase embedding| Gemini["Gemini"]
     Flask -->|Live search where applicable| Search["India Code · DuckDuckGo · Yahoo"]
+    Flask -.->|Case fallback · authenticated verification pending| Kanoon["Indian Kanoon"]
     Browser -->|Guest history| Guest["Browser storage"]
 ```
 
-Firebase serves the web bundle. Render runs Flask behind Gunicorn. Supabase hosts Auth, the account history tables, and the reviewed FAQ cache. These services have separate responsibilities and failure modes.
+Firebase serves the web bundle. Render runs Flask behind Gunicorn. Supabase hosts Auth, the account history tables, the reviewed FAQ cache, and the landmark judgment catalog.
 
 ## Request flows
 
@@ -40,7 +41,8 @@ The Flask guest routes return a response in `data.response`. The saved-chat rout
 | [`intelligent_search.py`](../backend/intelligent_search.py) and [`search_tool.py`](../backend/search_tool.py) | Search decision, retrieval, and synthesis. |
 | [`india_code.py`](../backend/india_code.py) | Public catalog lookup for named central Acts and their official links. |
 | [`faq_cache.py`](../backend/faq_cache.py) | Eligibility gate, Gemini Embedding 2 requests, and the Supabase FAQ lookup. |
-| [Database migrations](../backend/migrations) | Catalog, account history, row-level policies, and RPCs. |
+| [`precedents.py`](../backend/precedents.py) and [`indian_kanoon.py`](../backend/indian_kanoon.py) | Landmark case lookup, case scope matching, and retrieval of supporting material and direct judgment URLs. |
+| [Database migrations](../backend/migrations) | Reviewed catalogs, account history, row-level policies, and RPCs. |
 
 The current upload route uses a temporary file during extraction and attempts cleanup after processing. The signed-in message writer stores the question, response, and citation metadata. It does not persist the raw extracted attachment context in the history tables.
 
@@ -55,3 +57,7 @@ The Vite frontend currently calls `http://localhost:5000` on loopback and the co
 ## Priority 2 integration
 
 The single-pass path is live on Render. When search is requested, the API retrieves evidence first and feeds it to one final Gemini generation. Automatic mode can make a separate search decision. Eligible FAQ hits skip generation, and saved turns retain their citations in message metadata. [Implementation and verification](priority_2_judicial_multi_perspective_reasoning.md)
+
+## Priority 3 integration
+
+For eligible case-law requests, the API checks the landmark catalog before Indian Kanoon. The production Supabase response was verified with the same direct judgment URL in the answer and source chip. The authenticated fallback is deployed and awaits Indian Kanoon API approval and a live check. [Retrieval flow and verification](priority_3_court_jurisprudence_and_kanoon.md)

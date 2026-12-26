@@ -6,6 +6,8 @@
 **Status:** Completed Baseline UI (Production)  
 **Primary References:** `frontend/src/index.css`, `frontend/tailwind.config.js`, `frontend/src/components/`  
 
+This document describes the production baseline. The [frontend discussion brief](IDE_Context.md#frontend-discussion) records the upcoming landing page, hero, and chat review.
+
 ---
 
 ## 1. Design Philosophy: The "Harvey-AI" Aesthetic

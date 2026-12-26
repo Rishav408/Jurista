@@ -3,7 +3,7 @@
 **Document:** `docs/prd.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status** Baseline and Priorities 1 and 2 are deployed.
+**Status** The baseline, Priorities 1 and 2, and the landmark catalog in Priority 3 are live. The authenticated Indian Kanoon production check is pending.
 
 **Primary References:** `docs/original_idea_of_project.md`, `README.md`  
 
@@ -176,5 +176,5 @@ Requires a Supabase bearer token and an owned `thread_id`. The body includes a r
 
 1. **Deployed** · [Reviewed FAQ caching and owner-scoped chat history](priority_1_semantic_caching_and_storage.md).
 2. **Live** · [Single-pass multi-perspective reasoning](priority_2_judicial_multi_perspective_reasoning.md) for suitable legal questions, with official India Code citations and persistent source metadata.
-3. **Indian Kanoon & Landmark Case Law Retrieval:** Top 500 landmark SC cases embedded in vector store + scoped Kanoon search.
+3. **Catalog live** · [Court precedent retrieval](priority_3_court_jurisprudence_and_kanoon.md) links to 56 reviewed Supreme Court judgments. The deployed Indian Kanoon fallback awaits API approval and production verification.
 4. **Legal Knowledge Graph (GraphRAG):** Entity-relationship linking between statutes, exceptions, and bail rules.

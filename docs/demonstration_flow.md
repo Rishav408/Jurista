@@ -34,3 +34,14 @@ For a definitive cache check, inspect `cached: true` in the guest API response o
 | Saved citation | Run the same check while signed in, then open the thread in a second sign-in. | The answer and source chip restore together. |
 
 For the other questions tested on Render and the technical checks, see the [Priority 2 release record](priority_2_judicial_multi_perspective_reasoning.md#production-verification).
+
+## Verify Priority 3
+
+Run each check in its own fresh chat on the [live workspace](https://jurista408.web.app/chat).
+
+| Check | Prompt | Expected result |
+| --- | --- | --- |
+| Supabase catalog | `Which Supreme Court judgment is reported at (2014) 2 SCC 1?` | The answer names *Lalita Kumari v. Government of Uttar Pradesh*. Both citation locations link to the [judgment PDF](https://www.caseon.in/uploads/cases/pdf/lalita-kumari-vs-govt-of-up-and-ors.pdf). |
+| Authenticated Indian Kanoon fallback | `Summarize the judgment in Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal.` | The query falls outside the curated catalog. Both citation locations link to the [direct Indian Kanoon judgment](https://indiankanoon.org/doc/172105947/). Verify that the deployed backend has used the authenticated search and document path. |
+
+The Supabase check passed in production. Run the authenticated check after the non-commercial application is approved, the server token is set in Render, and the service has redeployed. A general web result or an answer without a judgment link leaves that check pending. [Priority 3 checkpoint](priority_3_court_jurisprudence_and_kanoon.md)

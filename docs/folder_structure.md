@@ -54,21 +54,26 @@ Jurista/
 │   ├── config.py               # Environment-backed configuration via dotenv
 │   ├── document_loader.py      # Document text extraction (PDF, DOCX, TXT)
 │   ├── faq_cache.py            # Reviewed FAQ eligibility, embedding, and lookup
+│   ├── fixtures/               # Reviewed landmark judgments and reasoning fixtures
 │   ├── gemini_chain.py         # Gemini LLM initialization, prompt templates, memory
-│   ├── intelligent_search.py   # Decision-tree router for automatic web search
+│   ├── indian_kanoon.py        # Case search, authenticated API, and public search fallback
+│   ├── intelligent_search.py   # Search routing, evidence collection, and response citations
 │   ├── main.py                 # Flask app factory, blueprint registration, CORS, error handlers
-│   ├── migrations/            # Supabase FAQ cache and owner-scoped history schemas
+│   ├── migrations/            # Supabase FAQ, owner-scoped history, and landmark judgment schemas
+│   ├── precedents.py          # Supabase judgment lookup and case-scope checks
 │   ├── Procfile                # Gunicorn startup command for Render web service
 │   ├── render.yaml             # Render infrastructure-as-code deployment configuration
 │   ├── requirements.txt        # Backend Python production dependencies
 │   ├── routes.py               # REST API endpoints (/api/chat, /intelligent, /upload, /memory)
 │   ├── saved_chat.py           # Authenticated chat, owner-scoped context, and saved turns
 │   ├── seed_faq_cache.py       # Publish the reviewed FAQ catalog
+│   ├── seed_precedents.py      # Embed and publish the reviewed landmark catalog
 │   ├── run.py                  # CLI runner with pre-flight configuration validation
 │   ├── runtime.txt             # Cloud runtime specification (python-3.11.9)
 │   ├── search_tool.py          # DuckDuckGo search integration & result extraction
 │   ├── test_backend.py         # Running-API smoke checks
 │   ├── test_faq_cache.py       # Offline FAQ regressions
+│   ├── test_precedents.py      # Judgment retrieval, API fallback, and direct-link checks
 │   └── test_saved_chat.py      # Offline authenticated chat regressions
 │
 ├── frontend/                   # React 18 Single-Page Application (Vite + Tailwind)

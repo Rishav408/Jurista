@@ -3,7 +3,7 @@
 **Document:** `docs/tasks.md`  
 **Project:** Jurista  
 **Domain:** AI-Powered Indian Legal Assistant  
-**Status** Priorities 1 and 2 are complete and verified in production. Priority 3 is the next planned milestone.
+**Status** Priorities 1 and 2 and the Priority 3 Supabase path are verified in production. Priority 3 is paused pending Indian Kanoon API approval. The landing page and chat workspace are next for discussion.
 
 **Primary References:** `docs/prd.md`, `docs/architecture.md`  
 
@@ -91,7 +91,7 @@ The release record and implementation plans are linked below.
 
 - [Priority 1 release and verification](priority_1_semantic_caching_and_storage.md)
 - [Priority 2 release and verification](priority_2_judicial_multi_perspective_reasoning.md)
-- [Priority 3 precedent retrieval specification](priority_3_court_jurisprudence_and_kanoon.md)
+- [Priority 3 release checkpoint and handoff](priority_3_court_jurisprudence_and_kanoon.md)
 - [Priority 4 legal knowledge graph specification](priority_4_legal_knowledge_graph_rag.md)
 
 ### Priority 1: Semantic Caching & Persistent Chat Memory
@@ -122,12 +122,14 @@ Live on Render with the reasoning flag enabled. See the [release record](priorit
 
 ### Priority 3: Court Jurisprudence & Indian Kanoon Grounding
 
-- [ ] **TASK-P3.1: Landmark 500 Precedent Vector Store**
-  - Compile structured summaries of the top 500 landmark Supreme Court rulings (Constitution, Criminal, Civil).
-  - Batch-embed and store them in Supabase `pgvector` (`landmark_precedents` table).
-- [ ] **TASK-P3.2: Scoped Indian Kanoon Search Integration**
-  - Update `search_tool.py` to support targeted search queries: `site:indiankanoon.org {legal_topic}`.
-  - Extract and structure official case citations (e.g., *AIR 2024 SC 112*).
+- [x] **TASK-P3.1: Landmark precedent catalog**
+  - Apply migration 003 and seed 56 Supreme Court judgments in Supabase `pgvector`. Verify citation and direct-link lookups against the live RPC.
+- [x] **TASK-P3.2: Chat integration and release**
+  - Integrate case retrieval into intelligent, forced-search, and saved chat. Verify the Supabase judgment link in the live answer and source chip.
+  - Deploy the Indian Kanoon adapter with authenticated search and document support, plus public and indexed search paths.
+- [ ] **TASK-P3.3: Verify authenticated Indian Kanoon in production**
+  - **Paused.** Indian Kanoon is reviewing the non-commercial API application. The public search returned HTTP 403 from Render.
+  - After approval, set `INDIAN_KANOON_API_TOKEN` on Render and run the [fresh-chat fallback check](demonstration_flow.md#verify-priority-3).
 
 ### Priority 4: Relational Legal Knowledge Graph (GraphRAG)
 
@@ -136,3 +138,7 @@ Live on Render with the reasoning flag enabled. See the [release record](priorit
   - Store entity-relationship tuples in Supabase or an in-memory NetworkX graph structure.
 - [ ] **TASK-P4.2: Graph-Augmented Retrieval Hook**
   - When a query references a specific section (e.g., Section 103 BNS), retrieve connected nodes (e.g., Section 100 Exception 1 and Section 480 BNSS) before passing context to Gemini.
+
+## 6. Next frontend discussion
+
+Review the landing page, hero, and chat workspace, then agree on how to show the research features currently available in production. See the [frontend discussion brief](IDE_Context.md#frontend-discussion).

@@ -6,6 +6,8 @@
 **Status:** Completed Baseline + Active Evolutionary Roadmap  
 **Target Audience:** Advocates, Law Students, Legal Researchers, Judicial Aspirants, and Litigants  
 
+This document records the original direction and proposed scope. See the [current roadmap](../README.md#roadmap) for release status and verified features.
+
 ---
 
 ## 1. Executive Summary & Genesis
