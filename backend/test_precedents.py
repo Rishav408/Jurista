@@ -2,6 +2,9 @@ import os
 import unittest
 from unittest.mock import Mock, patch
 
+import requests
+
+from indian_kanoon import _robots, search_judgments
 from precedents import lookup_precedents
 from seed_precedents import load_catalog, publish_catalog
 
@@ -21,6 +24,30 @@ TEST_QUERIES = (
 
 
 class PrecedentTests(unittest.TestCase):
+    @patch("indian_kanoon.DDGS")
+    @patch("indian_kanoon._fetch", side_effect=requests.HTTPError(response=Mock(status_code=403)))
+    def test_kanoon_denial_falls_back_to_indexed_direct_judgment(self, fetch, index):
+        _robots.cache_clear()
+        self.addCleanup(_robots.cache_clear)
+        excerpt = (
+            "Jul 14, 2020 · Supreme Court of India Arjun Panditrao Khotkar vs Kailash "
+            "Kushanrao Gorantyal on 14 July, 2020"
+        )
+        document = {"title": "Arjun Panditrao Khotkar vs Kailash Kushanrao Gorantyal on 14 ...", "body": excerpt}
+        index.return_value.text.return_value = [
+            {**document, "href": "https://indiankanoon.org/search/?formInput=Arjun"},
+            {**document, "href": "https://indiankanoon.org.example.test/doc/172105947/"},
+            {**document, "href": "https://indiankanoon.org/doc/172105947/"},
+        ]
+        sources = search_judgments("Summarize the judgment in Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal.")
+        self.assertEqual([source["url"] for source in sources], ["https://indiankanoon.org/doc/172105947/"])
+        self.assertTrue(sources[0]["indexed"])
+        self.assertIn("Indexed excerpt from Indian Kanoon", sources[0]["description"])
+        fetch.assert_called_once_with("/robots.txt")
+        index.return_value.text.assert_called_once_with(
+            'site:indiankanoon.org "Arjun Panditrao Khotkar"', backend="google", max_results=6,
+        )
+
     def test_catalog_contains_direct_judgment_links(self):
         rows = load_catalog()
         self.assertTrue(all("/search" not in row["judgment_url"] for row in rows))

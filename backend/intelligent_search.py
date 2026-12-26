@@ -463,7 +463,8 @@ class IntelligentSearchManager:
             for source in judgments:
                 title = re.sub(r"([\\\[\]*_`])", r"\\\1", source["title"])
                 citation_lines.append(f"- [{title}](<{source['url']}>)")
-            links = "**Judgments consulted**\n\n" + "\n".join(citation_lines)
+            heading = "Judgment links" if any(source.get("indexed") for source in judgments) else "Judgments consulted"
+            links = f"**{heading}**\n\n" + "\n".join(citation_lines)
             disclaimer = DISCLAIMER_START.search(response)
             boundary = disclaimer.start() if disclaimer else len(response)
             response = "\n\n".join(part.strip() for part in (response[:boundary], links, response[boundary:]) if part.strip())

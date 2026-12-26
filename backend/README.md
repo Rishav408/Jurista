@@ -58,7 +58,7 @@ python -m unittest -v test_precedents
 
 The seeder upserts by case slug in one request. The stored summaries describe the linked rulings and use the decision year.
 
-Intelligent and forced-search chat look up case-law requests in Supabase first. The lookup uses the case name, citation, or topic and can use semantic matching. If the catalog has no relevant case, chat searches Indian Kanoon and verifies each cited result against the full judgment page. The answer and its source chips use the direct judgment URL. The same flow runs for saved chat. Set `ENABLE_PRECEDENT_GROUNDING=false` to disable it.
+Intelligent and forced-search chat look up case-law requests in Supabase first. The lookup uses the case name, citation, or topic and can use semantic matching. If the catalog has no relevant case, chat searches Indian Kanoon and reads the full judgment page when available. If direct access fails, chat can use indexed Indian Kanoon results to identify relevant judgments and state any limits on verifying their holdings. The answer and its source chips use the direct judgment URL. The same flow runs for saved chat. Set `ENABLE_PRECEDENT_GROUNDING=false` to disable it.
 
 ### Reviewed FAQ cache
 
